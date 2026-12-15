@@ -1,0 +1,146 @@
+/* Pantalla común. Todo se mide en rem y el rem depende del tamaño de pantalla,
+   así se ve igual en un portátil que en una tele de 50-60". */
+html { font-size: min(1.55vw, 2.75vh); }
+body.tele { overflow: hidden; }
+
+.fondo {
+  position: fixed; inset: -50%;
+  background: radial-gradient(circle, var(--morado2) 0%, var(--morado) 60%);
+  z-index: -1;
+}
+@supports (background: repeating-conic-gradient(red 0 10deg, blue 0 20deg)) {
+  .fondo {
+    background:
+      radial-gradient(circle, rgba(42,26,110,0) 0%, rgba(42,26,110,.85) 55%),
+      repeating-conic-gradient(from 0deg, #3a24a0 0 10deg, #2f1d86 10deg 20deg);
+    animation: girar 90s linear infinite;
+  }
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+
+#app { height: 100vh; display: flex; }
+.pantalla { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem 2.5rem; gap: 1.2rem; text-align: center; }
+.titulo { font-size: 3rem; margin: 0; font-weight: 900; text-shadow: 0 .2rem 0 rgba(0,0,0,.35); }
+.pista { font-size: 1.15rem; opacity: .9; margin: 0; }
+.sub { font-size: 1.4rem; line-height: 1.5; margin: 0; }
+.error { color: #ffb4b4; font-size: 1.3rem; min-height: 1.5em; margin: 0; }
+h2 { margin: 0 0 .6rem; font-size: 1.6rem; }
+h2 small { opacity: .6; font-weight: 600; }
+
+.esquina { position: fixed; bottom: .6rem; right: 1rem; font-size: .9rem; background: rgba(0,0,0,.35); padding: .3rem .8rem; border-radius: 1rem; z-index: 5; }
+
+/* Inicio */
+.inicio .logo { font-size: 4.5rem; }
+.boton-tele {
+  font: inherit; font-size: 2.4rem; font-weight: 900;
+  padding: .7rem 3rem; border: 0; border-radius: 3rem; cursor: pointer;
+  background: var(--amarillo); color: var(--tinta);
+  box-shadow: 0 .4rem 0 #c79a00;
+}
+.boton-tele:focus { outline: .3rem solid var(--blanco); outline-offset: .3rem; }
+
+/* Sala */
+.sala .logo { font-size: 2.4rem; }
+.sala .logo span { display: inline; font-size: 1.2em; }
+.sala-cuerpo { display: flex; gap: 2rem; align-items: stretch; }
+.qr-caja { display: flex; flex-direction: column; align-items: center; gap: .4rem; }
+.qr { width: 16rem; height: 16rem; }
+.qr svg { width: 100%; height: 100%; }
+.qr-texto { font-size: 1.3rem; margin: 0; font-weight: 700; }
+.codigo { font-size: 1.6rem; margin: 0; }
+.codigo b { font-size: 2.6rem; letter-spacing: .2em; color: var(--morado2); }
+.url-pequena { font-size: .8rem; opacity: .6; margin: 0; max-width: 17rem; word-break: break-all; }
+.sala-jugadores { width: 38rem; display: flex; flex-direction: column; }
+.rejilla { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; flex: 1; align-content: center; }
+.sala-jugadores .pista { color: var(--tinta); margin-top: .6rem; }
+
+.ficha { display: flex; flex-direction: column; align-items: center; gap: .3rem; animation: aparecer .4s ease-out; }
+.ficha-avatar { width: 5.5rem; height: 5.5rem; position: relative; display: flex; align-items: center; justify-content: center; }
+.ficha-nombre { font-size: 1.3rem; font-weight: 800; max-width: 8.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ficha.vacia { animation: none; opacity: .35; }
+.ficha.vacia .ficha-avatar { border: .25rem dashed currentColor; border-radius: 50%; font-size: 2.5rem; font-weight: 900; }
+.ficha.desconectado { opacity: .4; filter: grayscale(1); }
+.corona-lider { position: absolute; top: -.6rem; right: -.4rem; font-size: 2rem; color: var(--amarillo); text-shadow: 0 0 .2rem #000, 0 0 .4rem #000; }
+@keyframes aparecer { from { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.1); } to { transform: scale(1); opacity: 1; } }
+
+/* Marcadores */
+.elegir-cuerpo { display: flex; gap: 2rem; align-items: flex-start; }
+.elegir-cuerpo > .tarjeta { min-width: 30rem; }
+.marcador { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+.marcador .fila { display: flex; align-items: center; gap: .8rem; font-size: 1.4rem; font-weight: 800; padding: .15rem .6rem; border-radius: .8rem; background: #f1edff; }
+.marcador .puesto { width: 2.6rem; color: var(--morado2); }
+.marcador .mini-avatar { width: 2.6rem; height: 2.6rem; }
+.marcador .nombre { flex: 1; text-align: left; }
+.marcador .estrella { color: #e0a800; }
+.marcador .suma { color: #19a35a; }
+.marcador .total { min-width: 3.5rem; text-align: right; font-size: 1.7rem; }
+.marcador .total.pequeno { font-size: 1.3rem; }
+.marcador .desconectado { opacity: .45; }
+.lista-juegos { text-align: left; }
+.juego-item { font-size: 1.5rem; font-weight: 800; display: flex; gap: .6rem; align-items: center; padding: .4rem 0; }
+.lista-juegos .pista { color: var(--tinta); margin-top: 1rem; }
+
+/* Presentación de minijuego */
+.intro-icono { font-size: 6rem; animation: aparecer .6s ease-out; }
+.intro .titulo { font-size: 4rem; color: var(--amarillo); }
+.intro-texto { max-width: 52rem; font-size: 1.6rem; line-height: 1.5; }
+
+/* Final */
+.podio { display: flex; align-items: flex-end; gap: 1.5rem; }
+.podio-puesto { display: flex; flex-direction: column; align-items: center; }
+.podio-puesto .ficha-avatar { width: 7rem; height: 7rem; }
+.ficha-puntos { font-weight: 900; font-size: 1.4rem; color: var(--amarillo); }
+.peana { width: 8.5rem; background: var(--amarillo); color: var(--tinta); font-size: 3rem; font-weight: 900; border-radius: .8rem .8rem 0 0; display: flex; align-items: flex-start; justify-content: center; padding-top: .3rem; margin-top: .4rem; }
+.p1 { order: 2; } .p1 .peana { height: 9rem; }
+.p2 { order: 1; } .p2 .peana { height: 6rem; background: #d9dbe6; }
+.p3 { order: 3; } .p3 .peana { height: 4rem; background: #f0a86a; }
+.final-cuerpo { display: flex; gap: 2.5rem; align-items: center; }
+.final .tarjeta { min-width: 24rem; }
+.final .marcador .fila { font-size: 1.2rem; padding: 0 .6rem; }
+.final .marcador .mini-avatar { width: 2.1rem; height: 2.1rem; }
+
+/* ---------------- Minijuego: Para el reloj ---------------- */
+.juego { justify-content: stretch; padding: 1rem 1.5rem; }
+.reloj { flex: 1; width: 100%; min-width: 0; display: flex; flex-direction: column; }
+.reloj-cabecera { display: flex; justify-content: space-between; font-size: 1.5rem; font-weight: 800; padding: 0 6rem 0 .5rem; }
+.reloj-cabecera b { color: var(--amarillo); }
+.reloj-escenario { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; }
+.rayos {
+  position: absolute; width: 38rem; height: 38rem; border-radius: 50%; z-index: -1; opacity: .55;
+  background: radial-gradient(circle, #fff 0 22%, transparent 60%);
+}
+@supports (background: repeating-conic-gradient(red 0 10deg, blue 0 20deg)) {
+  .rayos { background: radial-gradient(circle, rgba(255,255,255,.9) 0 18%, rgba(255,255,255,0) 62%), repeating-conic-gradient(#ff4fa3 0 15deg, #ffd23f 0 30deg, #2ee6d6 0 45deg, #7b5cff 0 60deg); animation: girar 30s linear infinite; }
+}
+.reloj-mensaje { font-size: 2.2rem; font-weight: 900; text-shadow: 0 .2rem 0 rgba(0,0,0,.4); }
+.lcd-grande { font-size: 9rem; border: .4rem solid #4b4b4b; box-shadow: 0 0 0 .4rem #222, 0 .8rem 1.5rem rgba(0,0,0,.5); }
+.lcd-grande.oculto { color: #6b5a1c; text-shadow: none; }
+.latido { animation: latido .5s ease-out; }
+@keyframes latido { from { transform: scale(1.25); } to { transform: scale(1); } }
+
+.atriles { display: flex; justify-content: center; gap: 1.2rem; padding-bottom: .5rem; }
+.atril { position: relative; flex: 0 1 13rem; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.atril-avatar { width: 6rem; height: 6rem; margin-bottom: -.6rem; z-index: 1; transition: transform .3s; }
+.atril-nombre { font-size: 1.3rem; font-weight: 900; background: var(--tinta); padding: .1rem .7rem; border-radius: .6rem; z-index: 2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.atril-caja { width: 100%; margin-top: .3rem; padding: .6rem .5rem; border-radius: 1rem; background: linear-gradient(#ffffff, #d8d3f0); box-shadow: 0 .35rem 0 rgba(0,0,0,.3); display: flex; flex-direction: column; align-items: center; gap: .3rem; color: var(--tinta); }
+.lcd-peq { font-size: 2.2rem; }
+.atril-info { font-size: 1.2rem; font-weight: 800; min-height: 1.4em; }
+.atril::after { content: attr(data-total); font-size: 1rem; opacity: .85; margin-top: .3rem; min-height: 1.2em; }
+.atril.pulsado .atril-avatar { transform: translateY(-.6rem) scale(1.08); }
+.atril.pulsado:not(.revelado) .lcd-peq { color: #7dff9a; text-shadow: 0 0 .25em rgba(125,255,154,.7); font-size: 1.8rem; }
+.atril.sin-pulsar { opacity: .5; }
+.atril.revelado .atril-caja { animation: latido .4s ease-out; }
+.atril[data-puesto="1"] .atril-caja { background: linear-gradient(#fff6c7, #ffd23f); }
+.medalla { position: absolute; top: -.8rem; left: -.2rem; z-index: 3; width: 3.8rem; height: 3.8rem; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 1.4rem; line-height: 1; color: var(--tinta); background: #fff; border: .25rem solid var(--tinta); animation: aparecer .4s ease-out; }
+.medalla small { font-size: .85rem; }
+.medalla.m1 { background: var(--amarillo); }
+.medalla.m2 { background: #d9dbe6; }
+.medalla.m3 { background: #f0a86a; }
+/* Con 6-8 jugadores los atriles se encogen para caber en una fila */
+.atriles.muchos { gap: .6rem; }
+.atriles.muchos .atril-avatar { width: 4.6rem; height: 4.6rem; }
+.atriles.muchos .lcd-peq { font-size: 1.55rem; }
+.atriles.muchos .atril-nombre { font-size: 1.1rem; }
+.atriles.muchos .atril-info { font-size: 1rem; }
+.atriles.muchos .medalla { width: 3.2rem; height: 3.2rem; font-size: 1.15rem; top: -.6rem; left: -.4rem; }
+.atriles.muchos .atril.pulsado:not(.revelado) .lcd-peq { font-size: 1.3rem; }

@@ -1,0 +1,56 @@
+# Fiesta de Minijuegos 🎉
+
+Minijuegos de fiesta para 2-8 personas. La **tele** es la pantalla común y cada **móvil** es un mando.
+Todo es una web estática (GitHub Pages, gratis) y los móviles se conectan directamente con la tele
+(WebRTC mediante [PeerJS](https://peerjs.com/)), sin servidor propio.
+
+## Cómo se juega
+
+1. En la tele (navegador de la Smart TV) o en un portátil conectado por HDMI, abre la web y pulsa **Crear sala**.
+2. Cada jugador escanea el **QR** con el móvil, escribe su nombre y entra. Se le asigna un avatar al azar.
+3. El **primero en entrar es el líder** (★). Es un jugador más, pero en su móvil le salen los botones para
+   empezar la partida, elegir minijuego y pasar de ronda.
+4. Al acabar cada minijuego se reparten puntos al **marcador general** según la posición.
+
+Consejos:
+- Mejor que todos los móviles estén en **la misma wifi** que la tele/portátil.
+- Si un móvil se bloquea o recarga la página, vuelve a entrar solo y conserva sus puntos.
+- Si recargas la tele se pierde la partida (los jugadores vuelven a entrar a la misma sala).
+- Para probar en el ordenador sin móviles: abre `index.html?local=1` y en otras pestañas el enlace del QR.
+
+## Minijuegos
+
+| Minijuego | Rondas | Cómo se juega |
+|---|---|---|
+| ⏱️ Para el reloj | 3 | Sale un tiempo objetivo (8-25 s). El reloj se esconde entre el segundo 2 y el 3. Pulsa ¡PARA! cuando creas que ha llegado. Gana quien más se acerque; si no pulsas, 0 puntos. La ronda acaba como mucho en objetivo + 10 s. |
+
+Los ajustes de cada minijuego (rondas, tiempos…) están arriba del todo de su archivo, p. ej. `js/juegos/reloj.js`.
+
+### Puntos
+
+- En cada ronda: con N jugadores, el 1º se lleva N puntos, el 2º N-1… Empates comparten puesto. Quien no participa, 0.
+- Al acabar el minijuego, se ordena por puntos del minijuego y se reparte igual (N, N-1…) al **marcador general**.
+  Así todos los minijuegos pesan lo mismo, tengan las rondas que tengan.
+
+## Añadir un minijuego
+
+1. Copia `js/juegos/reloj.js` como `js/juegos/mi-juego.js`.
+2. Exporta un objeto con `id`, `nombre`, `icono`, `rondas`, `instrucciones` y una función `async jugar(ctx)`
+   que devuelva `{ idJugador: puntos }`.
+3. Añádelo a la lista en `js/juegos/index.js`.
+
+Lo que ofrece `ctx`: `el` (zona de la tele para pintar), `jugadores`, `vista(id, v)` / `vistaTodos(v)` para decidir
+qué ve cada móvil (`{tipo:'mensaje'|'boton'|'resultado', ...}`), `alAccion = (id, accion, datos, instante) => {}`
+para recibir pulsaciones, `esperarLider(texto)`, `espera(ms)`, `latencia(id)`, `sonido` y `avatarSVG`.
+
+## Estructura
+
+```
+index.html        Pantalla de la tele
+mando.html        Mando (móvil)
+js/host.js        Sala, líder, marcador y flujo de la partida
+js/mando.js       Lógica del móvil
+js/net.js         Conexión tele ⇄ móviles (PeerJS, o BroadcastChannel con ?local=1)
+js/juegos/        Minijuegos
+vendor/           PeerJS 1.5.5 y qrcode-generator (licencia MIT)
+```
