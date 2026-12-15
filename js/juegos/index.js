@@ -3,5 +3,6 @@
 //   2. Impórtalo aquí y añádelo a la lista.
 import reloj from './reloj.js';
 import cuantos from './cuantos.js';
+import mentiroso from './mentiroso.js';
 
-export const JUEGOS = [reloj, cuantos];
+export const JUEGOS = [reloj, cuantos, mentiroso];

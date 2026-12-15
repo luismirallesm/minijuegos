@@ -278,7 +278,7 @@ function pintarTextoLibre(zona, v) {
 function pintarOpciones(zona, v) {
   zona.innerHTML = `<div class="caja-opciones">
     ${cabecera(v)}${barraTiempo(v)}
-    <div class="opciones">${(v.opciones || []).map((o, i) => `<button class="opcion c${i % 8}" data-id="${esc(o.id)}">${esc(o.texto)}</button>`).join('')}</div>
+    <div class="opciones">${(v.opciones || []).map((o, i) => `<button class="opcion c${(o.c ?? i) % 8}" data-id="${esc(o.id)}">${esc(o.texto)}</button>`).join('')}</div>
   </div>`;
   zona.querySelectorAll('.opcion').forEach((b) => b.addEventListener('click', () => {
     if (pulsado) return;
