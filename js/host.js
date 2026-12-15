@@ -289,7 +289,7 @@ async function jugarMinijuego(def) {
         <div class="intro-icono">${def.icono}</div>
         <h1 class="titulo">${esc(def.nombre)}</h1>
         <div class="tarjeta intro-texto">${def.instrucciones}</div>
-        <p class="pista">${def.rondas} ronda${def.rondas === 1 ? '' : 's'} · Cuando estéis listos, el líder pulsa <b>¡Empezar!</b></p>
+        <p class="pista">${typeof def.rondas === 'number' ? `${def.rondas} ronda${def.rondas === 1 ? '' : 's'}` : esc(def.rondas)} · Cuando estéis listos, el líder pulsa <b>¡Empezar!</b></p>
       </section>`;
   };
   repintar();

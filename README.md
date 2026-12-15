@@ -23,6 +23,9 @@ Consejos:
 | Minijuego | Rondas | Cómo se juega |
 |---|---|---|
 | ⏱️ Para el reloj | 3 | Sale un tiempo objetivo (8-15 s). El reloj se esconde entre el segundo 2 y el 3. Pulsa ¡PARA! cuando creas que ha llegado. Gana quien más se acerque; si no pulsas, 0 puntos. La ronda acaba como mucho en objetivo + 10 s. |
+| 🔢 ¿Cuántos hay? | 4 | Salen hasta ~50 cosas en la tele durante 2 s y cada uno escribe cuántas había. Gana quien más se acerque. Cada ronda prueba un estilo (todos iguales, formas, busca y cuenta, en movimiento); se eligen en `AJUSTES.estilos`. |
+| 🤥 Mentiroso | 3 | Frase curiosa con hueco. Cada uno escribe una respuesta falsa; luego todos eligen la verdadera. +3 por encontrar la verdad, +2 por cada jugador que cae en tu mentira. Preguntas en `js/juegos/mentiroso-preguntas.js`. |
+| 🎨 Dibuja y adivina | 1 por jugador | Cada jugador dibuja una vez en el móvil (elige entre 2 palabras) y los demás escriben qué es. Se perdonan tildes, mayúsculas y una falta. Cuanto antes aciertas, más puntos; quien dibuja gana 1 por acierto. A la mitad y a 3/4 del tiempo se descubre una letra. |
 
 Los ajustes de cada minijuego (rondas, tiempos…) están arriba del todo de su archivo, p. ej. `js/juegos/reloj.js`.
 
@@ -40,7 +43,7 @@ Los ajustes de cada minijuego (rondas, tiempos…) están arriba del todo de su 
 3. Añádelo a la lista en `js/juegos/index.js`.
 
 Lo que ofrece `ctx`: `el` (zona de la tele para pintar), `jugadores`, `vista(id, v)` / `vistaTodos(v)` para decidir
-qué ve cada móvil (`{tipo:'mensaje'|'boton'|'resultado', ...}`), `alAccion = (id, accion, datos, instante) => {}`
+qué ve cada móvil (`{tipo:'mensaje'|'resultado'|'boton'|'numero'|'texto'|'opciones'|'dibujo', ...}`, ver `js/mando.js`), `alAccion = (id, accion, datos, instante) => {}`
 para recibir pulsaciones, `esperarLider(texto)`, `espera(ms)`, `latencia(id)`, `sonido` y `avatarSVG`.
 
 ## Estructura
