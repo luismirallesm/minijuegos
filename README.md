@@ -22,7 +22,7 @@ Consejos:
 
 | Minijuego | Rondas | Cómo se juega |
 |---|---|---|
-| ⏱️ Para el reloj | 3 | Sale un tiempo objetivo (8-25 s). El reloj se esconde entre el segundo 2 y el 3. Pulsa ¡PARA! cuando creas que ha llegado. Gana quien más se acerque; si no pulsas, 0 puntos. La ronda acaba como mucho en objetivo + 10 s. |
+| ⏱️ Para el reloj | 3 | Sale un tiempo objetivo (8-15 s). El reloj se esconde entre el segundo 2 y el 3. Pulsa ¡PARA! cuando creas que ha llegado. Gana quien más se acerque; si no pulsas, 0 puntos. La ronda acaba como mucho en objetivo + 10 s. |
 
 Los ajustes de cada minijuego (rondas, tiempos…) están arriba del todo de su archivo, p. ej. `js/juegos/reloj.js`.
 

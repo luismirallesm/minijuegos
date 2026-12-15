@@ -8,7 +8,7 @@ import { esc, segundos, azar, puntosPorPosicion, ordinal } from '../util.js';
 const AJUSTES = {
   rondas: 3,
   objetivoMin: 8, // segundos
-  objetivoMax: 25,
+  objetivoMax: 15,
   ocultarMin: 2.0, // el reloj se esconde en un momento al azar entre estos dos
   ocultarMax: 3.0,
   margen: 10, // si nadie pulsa, la ronda acaba en objetivo + margen
