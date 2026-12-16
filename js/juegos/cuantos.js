@@ -9,10 +9,17 @@ import { esc, azar, puntosPorPosicion, ordinal } from '../util.js';
 import { atrilesHTML, atril, barraTele, recoger, barajar } from './comun.js';
 
 const AJUSTES = {
-  verSegundos: 2, // cuánto tiempo se ven los objetos
+  // Cuánto tiempo se ven los objetos: base + un poco por cada objeto, entre min y max
+  verBase: 4,
+  verPorObjeto: 0.1,
+  verMin: 4,
+  verMax: 8,
+  // Objetos en movimiento (cuesta más contarlos uno a uno): siempre si se llega al
+  // tiempo máximo; si no, con esta probabilidad
+  probMoverse: 0.5,
   responderSegundos: 20,
   // Un estilo por ronda, en este orden. Puedes repetir o quitar estilos.
-  estilos: ['emojis', 'formas', 'busca', 'movimiento'],
+  estilos: ['emojis', 'formas', 'busca'],
 };
 
 const EMOJIS = ['🐑', '🍎', '⭐', '🎈', '🐟', '🍩', '🐞', '🌵', '🍄', '🐤', '🍓', '⚽', '🐸', '🌻', '🦆', '🍪'];
@@ -63,16 +70,6 @@ const ESTILOS = {
       return { pregunta: `¿Cuántos ${obj} había?`, aviso: `¡Cuenta solo los ${obj}!`, total: n, objetos: barajar(objetos) };
     },
   },
-  // Objetos que se mueven
-  movimiento: {
-    nombre: 'En movimiento',
-    mueve: true,
-    preparar() {
-      const e = ['🐟', '🐤', '🐞', '🎈', '🦆'][Math.floor(Math.random() * 5)];
-      const n = azar(10, 35);
-      return { pregunta: `¿Cuántos ${e} había?`, aviso: `Cuenta los ${e} (¡se mueven!)`, total: n, objetos: Array.from({ length: n }, () => ({ html: e, cuenta: true })) };
-    },
-  },
 };
 
 export default {
@@ -80,7 +77,7 @@ export default {
   nombre: '¿Cuántos hay?',
   icono: '🔢',
   rondas: AJUSTES.estilos.length,
-  instrucciones: `Aparecerán un montón de cosas en la tele, pero solo durante <b>${AJUSTES.verSegundos} segundos</b>.
+  instrucciones: `Aparecerán un montón de cosas en la tele, a veces <b>moviéndose</b>, y solo durante <b>${AJUSTES.verMin} a ${AJUSTES.verMax} segundos</b> (más tiempo cuantas más haya).
     Después, escribe en tu móvil <b>cuántas había</b>.
     <br>Gana quien más se acerque. Cada ronda tiene un estilo distinto: ¡decidid cuál os gusta más!`,
   instruccionesMovil: 'Mira bien la tele: tendrás que decir cuántas cosas había.',
@@ -98,6 +95,8 @@ export default {
     return totales;
   },
 };
+
+const signo = () => (Math.random() < 0.5 ? -1 : 1);
 
 /** Reparte posiciones al azar sin que se pisen. W y H: tamaño del escenario en rem. */
 function colocar(n, tam, W, H) {
@@ -121,6 +120,9 @@ async function jugarRonda(ctx, ronda, rondas, estilo, totales) {
   const { el, jugadores } = ctx;
   const datos = estilo.preparar();
   const n = datos.objetos.length;
+  const ver = Math.min(AJUSTES.verMax, Math.max(AJUSTES.verMin, AJUSTES.verBase + AJUSTES.verPorObjeto * n));
+  const mueve = ver >= AJUSTES.verMax || Math.random() < AJUSTES.probMoverse;
+  if (mueve) datos.aviso += ' (¡se mueven!)';
   const tam = Math.max(2.3, Math.min(5, 7 - n * 0.1)); // rem
 
   el.innerHTML = `
@@ -132,7 +134,7 @@ async function jugarRonda(ctx, ronda, rondas, estilo, totales) {
       <div class="cuantos-mensaje" id="msg">${esc(datos.aviso)}</div>
       <div class="cuantos-escenario" id="escena">
         <div class="cuantos-tapa" id="tapa"><span id="tapa-txt">¡Atentos!</span></div>
-        ${datos.objetos.map((o, i) => `<div class="obj ${estilo.mueve ? 'mueve' : ''}" data-i="${i}" style="font-size:${tam}rem;--giro:${azar(-18, 18)}deg;--dx:${azar(-6, 6)}rem;--dy:${azar(-3, 3)}rem;--vel:${(1.2 + Math.random()).toFixed(2)}s">${o.html}</div>`).join('')}
+        ${datos.objetos.map((o, i) => `<div class="obj ${mueve ? 'mueve' : ''}" data-i="${i}" style="font-size:${tam}rem;--giro:${azar(-18, 18)}deg;--dx:${signo() * azar(2, 6)}rem;--dy:${signo() * azar(1, 3)}rem;--vel:${(1.2 + Math.random()).toFixed(2)}s">${o.html}</div>`).join('')}
       </div>
       <div id="tiempo" class="tiempo-tele"></div>
       ${atrilesHTML(ctx, totales)}
@@ -141,8 +143,14 @@ async function jugarRonda(ctx, ronda, rondas, estilo, totales) {
   // Colocamos los objetos según el tamaño real del escenario
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
   const caja = el.querySelector('#escena').getBoundingClientRect();
-  const pos = colocar(n, tam, caja.width / rem, caja.height / rem);
-  el.querySelectorAll('.obj').forEach((o, i) => { o.style.left = `${pos[i].x}%`; o.style.top = `${pos[i].y}%`; });
+  // Si se mueven, dejamos margen para que no se salgan del escenario (se desplazan hasta 6 × 3 rem)
+  const W = caja.width / rem, H = caja.height / rem;
+  const mx = mueve ? 6 : 0, my = mueve ? 3 : 0;
+  const pos = colocar(n, tam, W - 2 * mx, H - 2 * my);
+  el.querySelectorAll('.obj').forEach((o, i) => {
+    o.style.left = `${((mx + (pos[i].x / 100) * (W - 2 * mx)) / W) * 100}%`;
+    o.style.top = `${((my + (pos[i].y / 100) * (H - 2 * my)) / H) * 100}%`;
+  });
 
   const tapa = el.querySelector('#tapa');
   const tapaTxt = el.querySelector('#tapa-txt');
@@ -162,7 +170,9 @@ async function jugarRonda(ctx, ronda, rondas, estilo, totales) {
   ctx.sonido.ya();
   tapa.classList.add('abierta');
   el.querySelector('#escena').classList.add('mostrando');
-  await ctx.espera(AJUSTES.verSegundos * 1000);
+  const pararVer = barraTele(el.querySelector('#tiempo'), ver);
+  await ctx.espera(ver * 1000);
+  pararVer();
   tapa.classList.remove('abierta');
   el.querySelector('#escena').classList.remove('mostrando');
   tapaTxt.textContent = '?';
