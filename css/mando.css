@@ -55,6 +55,8 @@ body.reconectando .aviso-reconectando { display: block; }
 .tiempo-barra i { display: block; height: 100%; width: 100%; background: var(--cian); border-radius: .3rem; }
 .tiempo-barra i.poco { background: #ff4d5e; }
 
+.pantalla-numero.largo { font-size: 2.3rem; }
+.unidad-numero { margin: .2rem 0 0; font-weight: 800; opacity: .85; }
 .pantalla-numero { font-family: "Courier New", monospace; font-weight: 900; font-size: 3.4rem; background: var(--lcd-fondo); color: var(--lcd-texto); border-radius: .8rem; padding: .2rem; text-shadow: 0 0 .25em rgba(255,210,63,.7); }
 .teclado { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
 .teclado button { font: inherit; font-size: 2rem; font-weight: 900; padding: .55rem 0; border: 0; border-radius: .9rem; background: #fff; color: var(--tinta); box-shadow: 0 .3rem 0 rgba(0,0,0,.3); touch-action: manipulation; }

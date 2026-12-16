@@ -5,5 +5,8 @@ import reloj from './reloj.js';
 import cuantos from './cuantos.js';
 import mentiroso from './mentiroso.js';
 import dibuja from './dibuja.js';
+import masomenos from './masomenos.js';
+import colmena from './colmena.js';
+import subasta from './subasta.js';
 
-export const JUEGOS = [reloj, cuantos, mentiroso, dibuja];
+export const JUEGOS = [reloj, cuantos, mentiroso, dibuja, masomenos, colmena, subasta];

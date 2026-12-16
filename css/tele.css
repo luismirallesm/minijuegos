@@ -234,3 +234,78 @@ h2 small { opacity: .6; font-weight: 600; }
 .dj.acierto { background: #19a35a; }
 .dj.acierto .dj-pts, .dj.dibujante .dj-pts { color: var(--amarillo); opacity: 1; }
 .dj.dibujante { background: rgba(255,210,63,.2); }
+
+/* ---------------- Minijuego: Más o menos ---------------- */
+.masomenos { flex: 1; width: 100%; min-width: 0; display: flex; flex-direction: column; }
+.mm-pregunta { font-size: 1.9rem; padding: .6rem 2rem; }
+.mm-zona { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: .4rem; padding: 0 3rem; }
+.mm-respuesta { min-height: 3.8rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6rem; font-size: 2.2rem; font-weight: 900; text-shadow: 0 .2rem 0 rgba(0,0,0,.4); }
+.mm-respuesta .lcd-cuenta { font-size: 2.8rem; }
+.mm-dato { font-size: 1.2rem; background: rgba(0,0,0,.3); border-radius: .8rem; padding: .1rem .7rem; text-shadow: none; font-weight: 700; opacity: .9; animation: aparecer .4s ease-out; }
+.mm-recta { position: relative; height: 10rem; margin: 0 2rem; }
+.mm-linea { position: absolute; left: 0; right: 0; bottom: .3rem; height: .6rem; border-radius: .3rem; background: linear-gradient(90deg, var(--cian), var(--rosa)); box-shadow: 0 .25rem 0 rgba(0,0,0,.3); }
+.mm-marca { position: absolute; bottom: .9rem; transform: translateX(-50%) scale(.3); opacity: 0; display: flex; flex-direction: column; align-items: center; transition: transform .3s, opacity .3s; }
+.mm-marca.visible { opacity: 1; transform: translateX(-50%) scale(1); }
+.mm-marca::after { content: ""; width: .25rem; background: rgba(255,255,255,.7); height: var(--palo, .4rem); }
+.mm-marca.nivel1 { --palo: 2.7rem; } .mm-marca.nivel2 { --palo: 5rem; } .mm-marca.nivel3 { --palo: 7.3rem; }
+.mm-chip { display: flex; align-items: center; gap: .3rem; background: var(--tinta); border-radius: 1.2rem; padding: .1rem .6rem .1rem .1rem; box-shadow: 0 .15rem 0 rgba(0,0,0,.35); }
+.mm-mini { width: 2rem; height: 2rem; display: block; }
+.mm-valor { font-size: 1.15rem; font-weight: 900; white-space: nowrap; }
+.mm-marca.ganador { z-index: 3; }
+.mm-marca.ganador .mm-chip { background: var(--amarillo); color: var(--tinta); animation: latido .5s ease-out 2; }
+.mm-bandera { position: absolute; bottom: -.2rem; top: 1.8rem; width: .35rem; transform: translateX(-50%); background: var(--amarillo); box-shadow: 0 0 .6rem var(--amarillo); animation: caer .5s ease-out; z-index: 2; }
+.mm-bandera span { position: absolute; top: -1.7rem; left: 50%; transform: translateX(-50%); background: var(--amarillo); color: var(--tinta); font-weight: 900; font-size: 1.3rem; padding: 0 .5rem; border-radius: .5rem; white-space: nowrap; }
+@keyframes caer { from { transform: translate(-50%, -6rem); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
+.masomenos .atril-avatar { width: 4.2rem; height: 4.2rem; }
+.masomenos .atril-caja { padding: .35rem .5rem; }
+.masomenos .atril::after { margin-top: .1rem; }
+
+/* ---------------- Minijuego: Mente colmena ---------------- */
+.colmena { flex: 1; width: 100%; min-width: 0; display: flex; flex-direction: column; }
+.colmena-categoria { align-self: center; font-size: 3rem; font-weight: 900; padding: .6rem 2.4rem; margin-top: .4rem; background: var(--amarillo); transform: rotate(-1deg); }
+.colmena-zona { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem; }
+.colmena-grupos { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 1.2rem 1.6rem; }
+.panal { position: relative; min-width: 12rem; padding: 1rem 1.6rem 1.2rem; display: flex; flex-direction: column; align-items: center; gap: .4rem; background: #ffb400; color: var(--tinta); clip-path: polygon(12% 0, 88% 0, 100% 50%, 88% 100%, 12% 100%, 0 50%); animation: aparecer .45s ease-out; }
+.panal-txt { font-size: 2rem; font-weight: 900; }
+.panal-quien { display: flex; gap: .2rem; }
+.panal-quien .mini { width: 2.8rem; height: 2.8rem; }
+.panal-pts { font-weight: 900; font-size: 1.2rem; }
+.panal.top { background: var(--amarillo); transform: scale(1.15); margin: 0 1.2rem; box-shadow: 0 0 2rem #fff; }
+.panal.top .panal-txt { font-size: 2.5rem; }
+.panal-corona { font-size: 1rem; font-weight: 900; background: var(--tinta); color: var(--amarillo); border-radius: 1rem; padding: .05rem .7rem; }
+.colmena-solos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem; max-width: 90%; }
+.solos-titulo { font-size: 1.1rem; font-weight: 800; opacity: .7; margin-right: .4rem; }
+.solo { display: flex; align-items: center; gap: .3rem; background: rgba(255,255,255,.14); border-radius: 1rem; padding: .1rem .7rem .1rem .2rem; font-size: 1.3rem; font-weight: 800; animation: aparecer .3s ease-out; opacity: .8; }
+.solo .mini { width: 2.2rem; height: 2.2rem; }
+.colmena .ficha-estado { opacity: 1; }
+
+/* ---------------- Minijuego: Subasta ---------------- */
+.subasta { flex: 1; width: 100%; min-width: 0; display: flex; flex-direction: column; }
+.sb-centro { flex: 1; min-height: 0; margin-top: 1rem; display: flex; align-items: center; justify-content: center; gap: 3rem; padding: 0 2rem; }
+.sb-lote { position: relative; width: 24rem; display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: 1.3rem 1rem .9rem; border-radius: 1.6rem; background: linear-gradient(#fff, #e6defc); color: var(--tinta); box-shadow: 0 .5rem 0 rgba(0,0,0,.3); animation: aparecer .5s ease-out; }
+.sb-etiqueta { position: absolute; top: -1.2rem; background: var(--rosa); color: #fff; font-weight: 900; font-size: 1.2rem; padding: .15rem 1rem; border-radius: 1rem; white-space: nowrap; }
+.sb-emoji { font-size: 5rem; line-height: 1.1; }
+.sb-nombre { font-size: 1.7rem; font-weight: 900; }
+.sb-valor { font-size: 2.1rem; font-weight: 900; background: var(--tinta); color: var(--amarillo); border-radius: 1rem; padding: .1rem 1.2rem; }
+.sb-valor.bueno { background: #19a35a; color: #fff; }
+.sb-valor.malo { background: #8a8aa0; color: #fff; }
+.subasta.relampago .sb-lote { background: linear-gradient(#fff7c2, #ffd23f); animation: aparecer .5s ease-out, temblor .25s linear 4 .5s; }
+.subasta.relampago .sb-etiqueta { background: #ff8a2b; }
+.subasta.final .sb-lote { box-shadow: 0 0 0 .4rem var(--amarillo), 0 0 3rem rgba(255,210,63,.6); }
+.subasta.cofre .sb-emoji { animation: temblor .4s linear infinite; }
+@keyframes temblor { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+.sb-pujas { width: 30rem; display: flex; flex-direction: column; gap: .45rem; }
+.sb-puja { position: relative; display: flex; align-items: center; gap: .6rem; background: rgba(255,255,255,.14); border-radius: 1rem; padding: .2rem .8rem .2rem .3rem; font-size: 1.4rem; font-weight: 800; animation: aparecer .3s ease-out; }
+.sb-puja .mini { width: 2.6rem; height: 2.6rem; flex: none; }
+.sb-quien { width: 7rem; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-barra { flex: 1; height: .8rem; background: rgba(255,255,255,.15); border-radius: .4rem; overflow: hidden; }
+.sb-barra i { display: block; height: 100%; background: var(--cian); }
+.sb-cant { font-size: 1.5rem; min-width: 3.2rem; text-align: right; }
+.sb-puja.gana { background: var(--amarillo); color: var(--tinta); transform: scale(1.06); box-shadow: 0 0 1.4rem rgba(255,210,63,.8); }
+.sb-puja.gana .sb-barra i { background: #19a35a; }
+.sb-sello { position: absolute; right: -1.4rem; top: -1.7rem; z-index: 2; background: #e8233f; color: #fff; font-weight: 900; font-size: 1.1rem; padding: .1rem .6rem; border-radius: .5rem; transform: rotate(4deg); animation: aparecer .35s ease-out; display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.sb-sello small { font-size: .75rem; }
+.sb-nadie { font-size: 1.8rem; font-weight: 800; }
+.sb-siguiente { min-height: 1.6rem; font-size: 1.3rem; font-weight: 800; opacity: .85; }
+.subasta .atril-avatar { width: 4.5rem; height: 4.5rem; }
+.subasta .lcd-peq::before { content: "🪙 "; font-size: .7em; }

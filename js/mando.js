@@ -223,6 +223,7 @@ function pintarNumero(zona, v) {
   zona.innerHTML = `<div class="caja-numero">
     ${cabecera(v)}${barraTiempo(v)}
     <div class="pantalla-numero" id="num">&nbsp;</div>
+    ${v.unidad ? `<p class="unidad-numero">${esc(v.unidad)}</p>` : ''}
     <div class="teclado">
       ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button data-n="${n}">${n}</button>`).join('')}
       <button data-n="borrar" class="tecla-borrar" aria-label="Borrar">⌫</button>
@@ -233,7 +234,8 @@ function pintarNumero(zona, v) {
   let valor = '';
   const num = $('#num');
   const ok = zona.querySelector('.tecla-ok');
-  const pintar = () => { num.innerHTML = valor ? esc(valor) : '&nbsp;'; ok.disabled = !valor; };
+  // Con números largos se ponen puntos de miles para que se lean bien
+  const pintar = () => { num.innerHTML = valor ? esc(valor.length > 4 ? Number(valor).toLocaleString('es-ES') : valor) : '&nbsp;'; num.classList.toggle('largo', valor.length > 6); ok.disabled = !valor; };
   zona.querySelectorAll('.teclado button').forEach((b) => b.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     if (pulsado) return;

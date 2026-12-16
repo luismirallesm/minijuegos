@@ -26,6 +26,9 @@ Consejos:
 | 🔢 ¿Cuántos hay? | 3 | Salen hasta ~50 cosas en la tele durante 4-8 s (4 s + 0,1 s por objeto, máx. 8); con 8 s siempre se mueven y si no, la mitad de las veces y cada uno escribe cuántas había. Gana quien más se acerque. Cada ronda prueba un estilo (todos iguales, formas, busca y cuenta); se eligen en `AJUSTES.estilos`. |
 | 🤥 Mentiroso | 3 | Frase curiosa con hueco. Cada uno escribe una respuesta falsa; luego todos eligen la verdadera. +3 por encontrar la verdad, +2 por cada jugador que cae en tu mentira. Preguntas en `js/juegos/mentiroso-preguntas.js`. |
 | 🎨 Dibuja y adivina | 1 por jugador | Cada jugador dibuja una vez en el móvil (elige entre 2 palabras) y los demás escriben qué es. Se perdonan tildes, mayúsculas y una falta. Cuanto antes aciertas, más puntos; quien dibuja gana 1 por acierto. A la mitad y a 3/4 del tiempo se descubre una letra. |
+| 📏 Más o menos | 3 | Pregunta con respuesta numérica (alturas, años, distancias…). Cada uno escribe un número en 20 s; se ven todos en una recta y gana quien más se acerque (+2 extra si lo clava). Preguntas en `js/juegos/masomenos-datos.js`. |
+| 🐝 Mente colmena | 3 | Sale una categoría («una fruta»). Cada uno escribe una palabra en 20 s intentando poner lo mismo que los demás. Ganas tantos puntos como personas de tu grupo; si nadie coincide contigo, 0. Se perdonan tildes, mayúsculas, plurales, artículos y una falta. |
+| 🔨 Subasta | 5 lotes | Todos empiezan con 100 monedas y pujan a ciegas (10 s) por 5 lotes que valen puntos. Gana quien más puja (empate: quien pujó antes) y paga lo que pujó. Hay un lote relámpago (5 s), un cofre misterioso (de 0 a 15 puntos) y un gran premio final. Las monedas que sobran no valen nada. Los lotes pasan solos. |
 
 Los ajustes de cada minijuego (rondas, tiempos…) están arriba del todo de su archivo, p. ej. `js/juegos/reloj.js`.
 
