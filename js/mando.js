@@ -123,6 +123,7 @@ let ultimaVista = '';
 let vistaActual = {};
 let pararTemporizador = () => {};
 let pararDibujo = () => {};
+let pararLaberinto = () => {};
 
 function enviarAccion(accion, datos) {
   red.enviar({ t: 'accion', accion, datos });
@@ -180,10 +181,14 @@ function pintarVista(v) {
     return;
   }
 
+  // Mismo laberinto: el móvil manda sobre su propia bolita, no repintamos
+  if (v.tipo === 'laberinto' && anterior.tipo === 'laberinto' && v.id === anterior.id) return;
+
   pararTemporizador();
   pararDibujo();
+  pararLaberinto();
   pulsado = false;
-  document.body.classList.toggle('dibujando', v.tipo === 'dibujo');
+  document.body.classList.toggle('dibujando', v.tipo === 'dibujo' || v.tipo === 'laberinto');
 
   if (v.tipo === 'boton') {
     zona.innerHTML = `<button class="boton-gordo" id="gordo">${esc(v.texto)}</button>${v.pie ? `<p class="pie">${esc(v.pie)}</p>` : ''}`;
@@ -206,6 +211,8 @@ function pintarVista(v) {
     pintarOpciones(zona, v);
   } else if (v.tipo === 'dibujo') {
     pintarDibujo(zona, v);
+  } else if (v.tipo === 'laberinto') {
+    pintarLaberinto(zona, v);
   } else {
     const clase = v.tipo === 'resultado' ? 'resultado' : 'mensaje';
     zona.innerHTML = `<div class="${clase}">
@@ -385,6 +392,180 @@ function dibujarTrazo(g, t) {
   g.moveTo(t.p[0], t.p[1]);
   for (let i = 2; i < t.p.length; i += 2) g.lineTo(t.p[i], t.p[i + 1]);
   g.stroke();
+}
+
+// --- Laberinto -------------------------------------------------------------
+function pintarLaberinto(zona, v) {
+  const ancho = v.ancho, alto = v.alto;
+  const celdas = [...String(v.celdas)].map((c) => parseInt(c, 16));
+  const salida = ancho * alto - 1;
+  zona.innerHTML = `<div class="caja-laberinto">
+    ${barraTiempo(v)}
+    <div class="lb-aviso" id="lb-aviso">Arrastra tu bolita hasta la ⭐</div>
+    <canvas id="lb-movil"></canvas>
+  </div>`;
+  const lienzo = $('#lb-movil');
+  const aviso = $('#lb-aviso');
+  // Tamaño: lo que quepa en pantalla
+  const caja = zona.getBoundingClientRect();
+  const libreAlto = window.innerHeight - lienzo.getBoundingClientRect().top - 16;
+  const lado = Math.max(14, Math.floor(Math.min((caja.width - 4) / ancho, libreAlto / alto)));
+  const ppp = window.devicePixelRatio || 1;
+  const m = 3; // margen para el grosor de las paredes
+  lienzo.style.width = `${ancho * lado + 2 * m}px`;
+  lienzo.style.height = `${alto * lado + 2 * m}px`;
+  lienzo.width = (ancho * lado + 2 * m) * ppp;
+  lienzo.height = (alto * lado + 2 * m) * ppp;
+  const g = lienzo.getContext('2d');
+
+  // Fondo con las paredes, pintado una vez
+  const fondo = document.createElement('canvas');
+  fondo.width = lienzo.width; fondo.height = lienzo.height;
+  const gf = fondo.getContext('2d');
+  gf.scale(ppp, ppp); gf.translate(m, m);
+  gf.fillStyle = '#fff'; gf.fillRect(0, 0, ancho * lado, alto * lado);
+  gf.fillStyle = '#d9fbe5'; gf.fillRect(0, 0, lado, lado);
+  gf.fillStyle = '#fff3b0'; gf.fillRect((ancho - 1) * lado, (alto - 1) * lado, lado, lado);
+  gf.font = `${lado * 0.7}px sans-serif`; gf.textAlign = 'center'; gf.textBaseline = 'middle';
+  gf.fillText('⭐', (ancho - 0.5) * lado, (alto - 0.5) * lado);
+  gf.strokeStyle = '#1b1240'; gf.lineWidth = Math.max(3, lado * 0.12); gf.lineCap = 'round';
+  gf.beginPath();
+  for (let y = 0; y < alto; y++) {
+    for (let x = 0; x < ancho; x++) {
+      const c = celdas[y * ancho + x], x0 = x * lado, y0 = y * lado;
+      if (!(c & 1)) { gf.moveTo(x0, y0); gf.lineTo(x0 + lado, y0); }
+      if (!(c & 8)) { gf.moveTo(x0, y0); gf.lineTo(x0, y0 + lado); }
+      if (y === alto - 1 && !(c & 4)) { gf.moveTo(x0, y0 + lado); gf.lineTo(x0 + lado, y0 + lado); }
+      if (x === ancho - 1 && !(c & 2)) { gf.moveTo(x0 + lado, y0); gf.lineTo(x0 + lado, y0 + lado); }
+    }
+  }
+  gf.stroke();
+
+  const DIRS = [[1, 0, -1], [2, 1, 0], [4, 0, 1], [8, -1, 0]];
+  const abierto = (a, b) => {
+    const ax = a % ancho, ay = Math.floor(a / ancho), bx = b % ancho, by = Math.floor(b / ancho);
+    const d = DIRS.find(([, dx, dy]) => ax + dx === bx && ay + dy === by);
+    return !!d && !!(celdas[a] & d[0]);
+  };
+  let pos = Number.isInteger(v.desde) && v.desde >= 0 && v.desde < celdas.length ? v.desde : 0;
+  const rastro = [pos];
+  let pendiente = [];
+  let agarrado = false; // el dedo lleva la bolita
+  let choque = 0; // instante del último choque (para el parpadeo rojo)
+  let ultimo = null; // última posición del dedo, en px del lienzo
+  let terminado = false;
+
+  const centro = (i) => [m + (i % ancho + 0.5) * lado, m + (Math.floor(i / ancho) + 0.5) * lado];
+  const celdaEn = (px, py) => {
+    const x = Math.floor((px - m) / lado), y = Math.floor((py - m) / lado);
+    return x < 0 || y < 0 || x >= ancho || y >= alto ? -1 : y * ancho + x;
+  };
+  const mover = (b) => {
+    if (rastro.length > 1 && rastro[rastro.length - 2] === b) rastro.pop(); else rastro.push(b);
+    pos = b;
+    pendiente.push(b);
+    if (b === salida) {
+      terminado = true; agarrado = false;
+      aviso.textContent = '¡Salida! ⭐';
+      enviar();
+      if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
+    }
+  };
+  const chocar = () => {
+    agarrado = false;
+    choque = performance.now();
+    aviso.textContent = '¡Pared! Vuelve a tu bolita';
+    aviso.classList.add('mal');
+    if (navigator.vibrate) navigator.vibrate(80);
+  };
+  /** Intenta llevar la bolita a la celda c. */
+  const intentar = (c) => {
+    if (c === pos || c < 0) return c >= 0;
+    if (abierto(pos, c)) { mover(c); return true; }
+    // En diagonal: probamos pasando por una de las dos esquinas
+    const px = pos % ancho, py = Math.floor(pos / ancho), cx = c % ancho, cy = Math.floor(c / ancho);
+    if (Math.abs(px - cx) === 1 && Math.abs(py - cy) === 1) {
+      for (const mid of [py * ancho + cx, cy * ancho + px]) {
+        if (abierto(pos, mid) && abierto(mid, c)) { mover(mid); mover(c); return true; }
+      }
+    }
+    return false;
+  };
+  const punto = (e) => {
+    const r = lienzo.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  };
+  const seguir = (p) => {
+    // Recorremos el tramo en pasitos para no saltarnos ninguna pared
+    const [x0, y0] = ultimo || p;
+    const pasos = Math.max(1, Math.ceil(Math.hypot(p[0] - x0, p[1] - y0) / (lado / 5)));
+    for (let k = 1; k <= pasos && agarrado && !terminado; k++) {
+      const c = celdaEn(x0 + ((p[0] - x0) * k) / pasos, y0 + ((p[1] - y0) * k) / pasos);
+      if (!intentar(c)) chocar();
+    }
+    ultimo = p;
+  };
+
+  lienzo.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (terminado) return;
+    lienzo.setPointerCapture(e.pointerId);
+    const p = punto(e);
+    const [cx, cy] = centro(pos);
+    // Hay que coger la bolita (con un poco de margen para dedos gordos)
+    if (Math.hypot(p[0] - cx, p[1] - cy) <= lado * 0.95 || celdaEn(p[0], p[1]) === pos) {
+      agarrado = true;
+      ultimo = [cx, cy];
+      aviso.textContent = '¡Sigue!';
+      aviso.classList.remove('mal');
+      seguir(p);
+    } else {
+      aviso.textContent = 'Pon el dedo sobre tu bolita';
+    }
+  });
+  lienzo.addEventListener('pointermove', (e) => {
+    if (!agarrado) {
+      // Si tras chocar el dedo vuelve a la bolita, la recoge sin levantarlo
+      if (e.buttons && !terminado && celdaEn(...punto(e)) === pos) { agarrado = true; ultimo = punto(e); aviso.textContent = '¡Sigue!'; aviso.classList.remove('mal'); }
+      return;
+    }
+    const lista = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of lista) seguir(punto(ev));
+  });
+  const soltar = () => { agarrado = false; ultimo = null; };
+  lienzo.addEventListener('pointerup', soltar);
+  lienzo.addEventListener('pointercancel', soltar);
+
+  const enviar = () => {
+    if (!pendiente.length) return;
+    enviarAccion(v.accion, { c: pendiente });
+    pendiente = [];
+  };
+  const envio = setInterval(enviar, 80);
+
+  let marco;
+  const pintar = () => {
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, lienzo.width, lienzo.height);
+    g.drawImage(fondo, 0, 0);
+    g.scale(ppp, ppp);
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    if (rastro.length > 1) {
+      g.strokeStyle = v.color || '#ff4d5e'; g.globalAlpha = 0.5; g.lineWidth = lado * 0.3;
+      g.beginPath();
+      rastro.forEach((i, n) => { const [x, y] = centro(i); n ? g.lineTo(x, y) : g.moveTo(x, y); });
+      g.stroke(); g.globalAlpha = 1;
+    }
+    const [x, y] = centro(pos);
+    const rojo = performance.now() - choque < 350;
+    const latido = agarrado ? 1 : 1 + 0.12 * Math.sin(performance.now() / 150);
+    g.fillStyle = rojo ? '#e0003a' : (v.color || '#ff4d5e');
+    g.strokeStyle = rojo ? '#fff' : '#1b1240'; g.lineWidth = Math.max(2, lado * 0.08);
+    g.beginPath(); g.arc(x, y, lado * 0.32 * latido, 0, Math.PI * 2); g.fill(); g.stroke();
+    marco = requestAnimationFrame(pintar);
+  };
+  pintar();
+  pararLaberinto = () => { enviar(); clearInterval(envio); cancelAnimationFrame(marco); pararLaberinto = () => {}; };
 }
 
 function pintarControles(esLider, lista) {

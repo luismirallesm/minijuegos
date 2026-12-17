@@ -8,5 +8,6 @@ import dibuja from './dibuja.js';
 import masomenos from './masomenos.js';
 import colmena from './colmena.js';
 import subasta from './subasta.js';
+import laberinto from './laberinto.js';
 
-export const JUEGOS = [reloj, cuantos, mentiroso, dibuja, masomenos, colmena, subasta];
+export const JUEGOS = [reloj, cuantos, mentiroso, dibuja, masomenos, colmena, subasta, laberinto];

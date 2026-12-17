@@ -85,3 +85,9 @@ body.dibujando .vista { justify-content: flex-start; padding-top: .5rem; }
 .herramientas .color.activo { border-color: #fff; transform: scale(1.15); box-shadow: 0 0 0 .15rem var(--tinta); }
 .herramientas .grosor, .herramientas .accion-dibujo { font: inherit; font-weight: 800; font-size: 1rem; padding: .45rem .7rem; border: 0; border-radius: .7rem; background: rgba(255,255,255,.2); color: #fff; }
 .herramientas .grosor.activo { background: #fff; color: var(--tinta); }
+
+/* Laberinto */
+.caja-laberinto { width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: .45rem; }
+.lb-aviso { font-size: 1.15rem; font-weight: 800; min-height: 1.4em; }
+.lb-aviso.mal { color: #ffb0c0; }
+#lb-movil { align-self: center; border-radius: .5rem; touch-action: none; box-shadow: 0 .3rem 0 rgba(0,0,0,.3); }
