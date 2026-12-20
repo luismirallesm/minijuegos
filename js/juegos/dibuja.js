@@ -3,8 +3,8 @@
 // aparece en directo en la tele y los demás escriben en el móvil qué creen que es.
 // Cuanto antes aciertes, más puntos. Quien dibuja gana puntos por cada acierto.
 
-import { esc } from '../util.js?v=20261220s';
-import { barraTele, barajar, normalizar, distancia } from './comun.js?v=20261220s';
+import { esc } from '../util.js?v=20261220v';
+import { barraTele, barajar, normalizar, distancia } from './comun.js?v=20261220v';
 
 const AJUSTES = {
   dibujarSegundos: 80,

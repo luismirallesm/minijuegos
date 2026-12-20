@@ -1,13 +1,14 @@
 // Pantalla común (tele / portátil). Es el "cerebro" de la partida:
 // guarda jugadores y puntos, decide qué ve cada móvil y ejecuta los minijuegos.
 
-import { crearAnfitrion, modoLocal } from './net.js?v=20261220s';
-import { avatarSVG, avatarLibre } from './avatares.js?v=20261220s';
-import { activar as activarAudio, sonido } from './sonido.js?v=20261220s';
-import { JUEGOS } from './juegos/index.js?v=20261220s';
-import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20261220s';
+import { crearAnfitrion, modoLocal } from './net.js?v=20261220v';
+import { avatarSVG, avatarLibre } from './avatares.js?v=20261220v';
+import { activar as activarAudio, sonido } from './sonido.js?v=20261220v';
+import { JUEGOS } from './juegos/index.js?v=20261220v';
+import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20261220v';
 
-const MAX_JUGADORES = 8;
+const MAX_JUGADORES = 16;
+const MIN_JUGADORES = 2;
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 
 const app = document.getElementById('app');
@@ -21,7 +22,10 @@ const estado = {
   controles: { lista: [], fn: null },
   juego: null, // instancia del minijuego en marcha
   jugados: 0,
+  objetivo: null, // nº de jugadores que eligió el líder (null = aún no)
 };
+
+const plazas = () => estado.objetivo || MAX_JUGADORES;
 
 // ---------------------------------------------------------------------------
 // Jugadores y líder
@@ -109,8 +113,8 @@ function unirse(conn, msg) {
     if (!['sala', 'elegir'].includes(estado.fase)) {
       return conn.enviar({ t: 'rechazo', texto: 'La partida está en pleno minijuego. Espera a que termine y vuelve a intentarlo.' });
     }
-    if (estado.jugadores.length >= MAX_JUGADORES) {
-      return conn.enviar({ t: 'rechazo', texto: `La sala está llena (máximo ${MAX_JUGADORES} jugadores).` });
+    if (estado.jugadores.length >= plazas()) {
+      return conn.enviar({ t: 'rechazo', texto: `La sala está llena (${plazas()} jugadores).` });
     }
     j = {
       id, nombre, puntos: 0, rtts: [], conn: null,
@@ -163,7 +167,12 @@ function latencia(id) {
 // Pantallas de la tele
 // ---------------------------------------------------------------------------
 
-let repintar = () => {};
+let repintarPantalla = () => {};
+// Con más de 8 jugadores la tele usa diseños más compactos (ver .mas-de-8 en tele.css).
+let repintar = () => {
+  document.body.classList.toggle('mas-de-8', estado.jugadores.length > 8);
+  repintarPantalla();
+};
 
 function fichaJugador(j, extra = '') {
   const esL = lider() === j;
@@ -186,12 +195,17 @@ function qrSVG(texto) {
 }
 
 function pintarSala() {
+  const n = estado.jugadores.length;
+  const total = estado.objetivo ? Math.max(estado.objetivo, n) : Math.max(n, 4);
   const huecos = [];
-  for (let i = 0; i < MAX_JUGADORES; i++) {
+  for (let i = 0; i < total; i++) {
     const j = estado.jugadores[i];
     huecos.push(j ? fichaJugador(j) : `<div class="ficha vacia"><div class="ficha-avatar">?</div><div class="ficha-nombre">Libre</div></div>`);
   }
-  const n = estado.jugadores.length;
+  let pista = 'Esperando jugadores… El primero en entrar será el líder (★).';
+  if (n && !estado.objetivo) pista = `<b>${esc(lider() ? lider().nombre : '')}</b> es el líder (★): está eligiendo cuántos vais a jugar.`;
+  else if (n && n < estado.objetivo) pista = `Faltan ${estado.objetivo - n}. <b>${esc(lider() ? lider().nombre : '')}</b> (★) empezará la partida desde su móvil.`;
+  else if (n) pista = `¡Ya estáis todos! <b>${esc(lider() ? lider().nombre : '')}</b> (★) puede empezar la partida.`;
   app.innerHTML = `
     <section class="pantalla sala">
       <h1 class="logo">Fiesta de <span>Minijuegos</span></h1>
@@ -203,9 +217,9 @@ function pintarSala() {
           <p class="url-pequena">${esc(urlMando().replace(/^https?:\/\//, ''))}</p>
         </div>
         <div class="tarjeta sala-jugadores">
-          <h2>Jugadores <small>${n}/${MAX_JUGADORES}</small></h2>
-          <div class="rejilla">${huecos.join('')}</div>
-          <p class="pista">${n === 0 ? 'Esperando jugadores…' : `<b>${esc(lider() ? lider().nombre : '')}</b> es el líder (★): empezará la partida desde su móvil.`}</p>
+          <h2>Jugadores <small>${n}${estado.objetivo ? '/' + estado.objetivo : ''}</small></h2>
+          <div class="rejilla ${total > 12 ? 'muy-llena' : total > 8 ? 'llena' : ''}">${huecos.join('')}</div>
+          <p class="pista">${pista}</p>
         </div>
       </div>
     </section>`;
@@ -248,8 +262,30 @@ function pintarElegir() {
 
 function prepararSala() {
   const n = conectados().length;
-  ponerControles([{ id: 'empezar', texto: n < 2 ? 'Empezar (solo tú, de prueba)' : `Empezar partida (${n} jugadores)`, principal: true }], () => irAElegir());
-  vistaTodos((j) => ({ tipo: 'mensaje', titulo: '¡Estás dentro!', texto: lider() === j ? 'Eres el líder ★. Cuando estéis todos, pulsa Empezar.' : `Esperando a que ${lider() ? lider().nombre : 'el líder'} empiece la partida…` }));
+  const nombreLider = lider() ? lider().nombre : 'el líder';
+  if (!estado.objetivo) {
+    // El líder elige cuántos vais a jugar (como mínimo los que ya están dentro).
+    const lista = [];
+    for (let i = Math.max(MIN_JUGADORES, n); i <= MAX_JUGADORES; i++) lista.push({ id: 'n' + i, texto: String(i), mini: true });
+    ponerControles(lista, (id) => {
+      estado.objetivo = Number(id.slice(1));
+      prepararSala();
+      repintar();
+    });
+    vistaTodos((j) => ({ tipo: 'mensaje', titulo: '¡Estás dentro!', texto: lider() === j ? 'Eres el líder ★. ¿Cuántos vais a jugar (contándote a ti)?' : `${nombreLider} está eligiendo cuántos vais a jugar…` }));
+    return;
+  }
+  const faltan = estado.objetivo - n;
+  ponerControles([
+    { id: 'empezar', texto: faltan > 0 ? `Empezar ya (${n} de ${estado.objetivo})` : `¡Empezar partida! (${n} jugadores)`, principal: faltan <= 0 },
+    { id: 'cambiar', texto: 'Cambiar nº de jugadores', secundario: true },
+  ], (id) => {
+    if (id === 'cambiar') { estado.objetivo = null; prepararSala(); repintar(); return; }
+    irAElegir();
+  });
+  vistaTodos((j) => ({ tipo: 'mensaje', titulo: '¡Estás dentro!', texto: lider() === j
+    ? (faltan > 0 ? `Eres el líder ★. Faltan ${faltan} por entrar; cuando estéis todos, pulsa Empezar.` : 'Eres el líder ★. ¡Ya estáis todos! Pulsa Empezar.')
+    : `Esperando a que ${nombreLider} empiece la partida…` }));
 }
 
 function irASala() {
@@ -258,14 +294,14 @@ function irASala() {
   estado.jugadores = estado.jugadores.filter((j) => j.conn);
   estado.jugadores.forEach((j) => { j.puntos = 0; });
   estado.jugados = 0;
-  repintar = pintarSala;
+  repintarPantalla = pintarSala;
   prepararSala();
   repintar();
 }
 
 function irAElegir() {
   estado.fase = 'elegir';
-  repintar = pintarElegir;
+  repintarPantalla = pintarElegir;
   const lista = JUEGOS.map((g) => ({ id: g.id, texto: `${g.icono} ${g.nombre}` }));
   if (JUEGOS.length > 1) lista.push({ id: 'azar', texto: '🎲 Al azar' });
   if (estado.jugados) lista.push({ id: 'fin', texto: '🏁 Terminar partida', secundario: true });
@@ -283,7 +319,7 @@ async function jugarMinijuego(def) {
   ponerControles([], null);
 
   // Presentación
-  repintar = () => {
+  repintarPantalla = () => {
     app.innerHTML = `
       <section class="pantalla intro">
         <div class="intro-icono">${def.icono}</div>
@@ -308,7 +344,7 @@ async function jugarMinijuego(def) {
     conectado: (id) => !!(jugador(id) && jugador(id).conn),
     avatarSVG,
   };
-  repintar = () => {}; // el minijuego pinta su propia pantalla
+  repintarPantalla = () => {}; // el minijuego pinta su propia pantalla
   estado.juego = ctx;
   let puntosJuego;
   try {
@@ -336,7 +372,7 @@ async function jugarMinijuego(def) {
 
 function irAMarcador(def, res, sumas) {
   estado.fase = 'marcador';
-  repintar = () => {
+  repintarPantalla = () => {
     app.innerHTML = `
       <section class="pantalla marcador-pantalla">
         <h1 class="titulo">Resultado: ${esc(def.nombre)}</h1>
@@ -369,7 +405,7 @@ function irAFinal() {
   const orden = [...estado.jugadores].sort((a, b) => b.puntos - a.puntos);
   const res = puntosPorPosicion(orden.map((j) => ({ id: j.id, valor: j.puntos })), false);
   const podio = res.filter((r) => r.puesto <= 3);
-  repintar = () => {
+  repintarPantalla = () => {
     app.innerHTML = `
       <section class="pantalla final">
         <h1 class="titulo">¡Fin de la partida!</h1>
@@ -422,28 +458,40 @@ async function abrirSala() {
   throw new Error('No se pudo crear la sala');
 }
 
-document.getElementById('crear').addEventListener('click', async (e) => {
+// El sonido y la pantalla completa solo se pueden activar tras pulsar algo
+// (OK en el mando de la tele, un clic o una tecla en el portátil).
+function primerToque() {
+  removeEventListener('pointerdown', primerToque, true);
+  removeEventListener('keydown', primerToque, true);
   activarAudio();
   try {
     const pc = document.documentElement.requestFullscreen && !modoLocal ? document.documentElement.requestFullscreen() : null;
     if (pc && pc.catch) pc.catch(() => {});
   } catch (err) { /* algunos navegadores de tele no dejan pantalla completa */ }
-  e.target.disabled = true;
-  e.target.textContent = 'Creando sala…';
+}
+addEventListener('pointerdown', primerToque, true);
+addEventListener('keydown', primerToque, true);
+
+// La sala se crea sola al cargar la página: lo primero que se ve es el QR.
+async function arrancar() {
+  const boton = document.getElementById('crear');
+  boton.hidden = true;
+  app.querySelector('.error').textContent = '';
+  app.querySelector('.estado-inicio').textContent = 'Creando sala…';
   try {
     await abrirSala();
     esquina.innerHTML = `Sala <b>${estado.codigo}</b>`;
     esquina.hidden = false;
     irASala();
   } catch (err) {
-    app.querySelector('.error').textContent = 'No se pudo conectar con el servidor. Comprueba la conexión a internet y recarga la página.';
-    e.target.disabled = false;
-    e.target.textContent = 'Reintentar';
+    app.querySelector('.estado-inicio').textContent = '';
+    app.querySelector('.error').textContent = 'No se pudo conectar con el servidor. Comprueba la conexión a internet y vuelve a intentarlo.';
+    boton.hidden = false;
+    boton.focus();
   }
-});
-
-// Atajo para pruebas: ?auto crea la sala sin pulsar el botón
-if (new URLSearchParams(location.search).has('auto')) document.getElementById('crear').click();
+}
+document.getElementById('crear').addEventListener('click', arrancar);
+arrancar();
 
 window.__estado = estado; // para depurar desde la consola
 window.__teleLista = true; // lo mira js/compat.js para saber si el código cargó

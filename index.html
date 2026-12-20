@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fiesta de Minijuegos · Tele</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎉</text></svg>">
-  <link rel="stylesheet" href="css/comun.css?v=20261220s">
-  <link rel="stylesheet" href="css/tele.css?v=20261220s">
-  <script src="js/compat.js?v=20261220s"></script>
-  <script src="vendor/peerjs.min.js?v=20261220s"></script>
-  <script src="vendor/qrcode.js?v=20261220s"></script>
-  <script type="module" src="js/host.js?v=20261220s"></script>
+  <link rel="stylesheet" href="css/comun.css?v=20261220v">
+  <link rel="stylesheet" href="css/tele.css?v=20261220v">
+  <script src="js/compat.js?v=20261220v"></script>
+  <script src="vendor/peerjs.min.js?v=20261220v"></script>
+  <script src="vendor/qrcode.js?v=20261220v"></script>
+  <script type="module" src="js/host.js?v=20261220v"></script>
 </head>
 <body class="tele">
   <div class="fondo"></div>
@@ -19,9 +19,9 @@
     <section class="pantalla inicio">
       <h1 class="logo">Fiesta de <span>Minijuegos</span></h1>
       <p class="sub">Abre esta página en la tele (o en un portátil conectado por HDMI).<br>Los jugadores usarán su móvil como mando.</p>
-      <button id="crear" class="boton-tele" autofocus>Crear sala</button>
+      <p class="estado-inicio">Creando sala…</p>
+      <button id="crear" class="boton-tele" hidden>Reintentar</button>
       <p class="error"></p>
-      <p class="pista">Consejo: pon la pantalla completa con <b>F11</b> en el portátil. En la Smart TV pulsa OK en el mando.</p>
     </section>
   </main>
 </body>

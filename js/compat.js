@@ -33,9 +33,11 @@
     mostrar('Promesa: ' + (r && (r.message || r.type) || r));
   });
 
-  // Si al pulsar «Crear sala» el código de la tele no llegó a cargar, decirlo.
-  document.addEventListener('click', function (e) {
-    if (!e.target || e.target.id !== 'crear' || window.__teleLista) return;
-    mostrar('El código de la tele no ha cargado en este navegador.');
-  }, true);
+  // Si en la tele el código no llega a cargar (la sala se crea sola al abrir), decirlo.
+  window.addEventListener('load', function () {
+    if (!document.getElementById('crear')) return;
+    setTimeout(function () {
+      if (!window.__teleLista) mostrar('El código de la tele no ha cargado en este navegador.');
+    }, 4000);
+  });
 })();

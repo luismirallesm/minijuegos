@@ -37,6 +37,9 @@ h2 small { opacity: .6; font-weight: 600; }
   background: var(--amarillo); color: var(--tinta);
   box-shadow: 0 .4rem 0 #c79a00;
 }
+.estado-inicio { font-size: 1.8rem; font-weight: 800; margin: 0; animation: latir 1.2s ease-in-out infinite alternate; }
+.estado-inicio:empty { display: none; }
+@keyframes latir { from { opacity: .5; } to { opacity: 1; } }
 .boton-tele:focus { outline: .3rem solid var(--blanco); outline-offset: .3rem; }
 
 /* Sala */
@@ -52,6 +55,15 @@ h2 small { opacity: .6; font-weight: 600; }
 .url-pequena { font-size: .8rem; opacity: .6; margin: 0; max-width: 17rem; word-break: break-all; }
 .sala-jugadores { width: 38rem; display: flex; flex-direction: column; }
 .rejilla { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; flex: 1; align-content: center; }
+.rejilla.llena { grid-template-columns: repeat(4, 1fr); gap: .5rem 1rem; }
+.rejilla.llena .ficha-avatar { width: 4.2rem; height: 4.2rem; }
+.rejilla.llena .ficha-nombre { font-size: 1.1rem; }
+.rejilla.muy-llena { grid-template-columns: repeat(4, 1fr); gap: .3rem .8rem; }
+.rejilla.muy-llena .ficha { flex-direction: row; gap: .4rem; justify-content: flex-start; }
+.rejilla.muy-llena .ficha-avatar { width: 3rem; height: 3rem; flex: none; }
+.rejilla.muy-llena .ficha.vacia .ficha-avatar { font-size: 1.4rem; border-width: .18rem; }
+.rejilla.muy-llena .ficha-nombre { font-size: 1rem; max-width: 5.5rem; }
+.rejilla.muy-llena .corona-lider { font-size: 1.3rem; top: -.4rem; }
 .sala-jugadores .pista { color: var(--tinta); margin-top: .6rem; }
 
 .ficha { display: flex; flex-direction: column; align-items: center; gap: .3rem; animation: aparecer .4s ease-out; }
@@ -328,3 +340,77 @@ h2 small { opacity: .6; font-weight: 600; }
 .lb-barra i { display: block; height: 100%; width: 0; background: var(--c); transition: width .2s; }
 .lb-j.llego { background: rgba(125,255,154,.28); }
 .lb-j.fuera { opacity: .55; }
+
+/* ---------------- Más de 8 jugadores (hasta 16) ---------------- */
+/* host.js pone la clase .mas-de-8 en <body> cuando hay 9 o más jugadores. */
+.mas-de-8 .marcador { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: auto; gap: .3rem .6rem; }
+.mas-de-8 .marcador .fila { font-size: 1.05rem; gap: .4rem; padding: .05rem .4rem; }
+.mas-de-8 .marcador .puesto { width: 2rem; }
+.mas-de-8 .marcador .mini-avatar { width: 1.9rem; height: 1.9rem; }
+.mas-de-8 .marcador .nombre { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mas-de-8 .marcador .total { font-size: 1.25rem; min-width: 2.2rem; }
+.mas-de-8 .marcador .total.pequeno { font-size: 1rem; min-width: 3.2rem; }
+.mas-de-8 .elegir-cuerpo > .tarjeta { min-width: 0; }
+.mas-de-8 .elegir-cuerpo > .tarjeta:first-child { min-width: 34rem; }
+.mas-de-8 .final .tarjeta { min-width: 34rem; }
+
+.mas-de-8 .atriles { flex-wrap: wrap; gap: .35rem .5rem; }
+.mas-de-8 .atril { flex: 0 0 calc((100% - 3.5rem) / 8); }
+.mas-de-8 .atril-avatar, .mas-de-8 .atriles.muchos .atril-avatar, .mas-de-8 .cuantos .atril-avatar { width: 3.2rem; height: 3.2rem; margin-bottom: -.4rem; }
+.mas-de-8 .atril-nombre, .mas-de-8 .atriles.muchos .atril-nombre { font-size: .9rem; padding: 0 .4rem; }
+.mas-de-8 .atril-caja { padding: .25rem .3rem; margin-top: .15rem; gap: .1rem; }
+.mas-de-8 .lcd-peq, .mas-de-8 .atriles.muchos .lcd-peq { font-size: 1.2rem; }
+.mas-de-8 .atril.pulsado:not(.revelado) .lcd-peq { font-size: 1.1rem; }
+.mas-de-8 .atril-info, .mas-de-8 .atriles.muchos .atril-info { font-size: .8rem; min-height: 1.1em; }
+.mas-de-8 .atril::after { font-size: .75rem; margin-top: .1rem; }
+.mas-de-8 .medalla, .mas-de-8 .atriles.muchos .medalla { width: 2.4rem; height: 2.4rem; font-size: .9rem; top: -.4rem; left: -.3rem; border-width: .18rem; }
+.mas-de-8 .medalla small { font-size: .6rem; }
+.mas-de-8 .marcador-pantalla .elegir-cuerpo { width: 100%; }
+.mas-de-8 .marcador-pantalla .elegir-cuerpo > .tarjeta { min-width: 0; flex: 1; }
+.mas-de-8 .mm-pregunta { font-size: 1.5rem; padding: .3rem 1.5rem; }
+.mas-de-8 .mm-recta { height: 8rem; }
+.mas-de-8 .mm-marca.nivel1 { --palo: 2.2rem; } .mas-de-8 .mm-marca.nivel2 { --palo: 4rem; } .mas-de-8 .mm-marca.nivel3 { --palo: 5.8rem; }
+.mas-de-8 .mm-chip { padding: 0 .4rem 0 0; }
+.mas-de-8 .mm-mini { width: 1.5rem; height: 1.5rem; }
+.mas-de-8 .mm-valor { font-size: .95rem; }
+.mas-de-8 .mm-respuesta { min-height: 3rem; }
+.mas-de-8 .masomenos .atril-avatar { width: 3.2rem; height: 3.2rem; }
+.mas-de-8 .masomenos .atril-caja { padding: .2rem .3rem; }
+/* Mente colmena: con muchos grupos, paneles más pequeños */
+.mas-de-8 .colmena-grupos { gap: .6rem .8rem; }
+.mas-de-8 .panal { min-width: 9rem; padding: .6rem 1.2rem .8rem; gap: .2rem; }
+.mas-de-8 .panal-txt { font-size: 1.5rem; }
+.mas-de-8 .panal-quien { flex-wrap: wrap; justify-content: center; max-width: 16rem; }
+.mas-de-8 .panal-quien .mini { width: 2.1rem; height: 2.1rem; }
+.mas-de-8 .panal.top .panal-txt { font-size: 1.9rem; }
+.mas-de-8 .colmena-categoria { font-size: 2.3rem; }
+.mas-de-8 .marcador { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Fichas de estado (Mentiroso, Mente colmena…): dos filas de 8 */
+.mas-de-8 .fichas-estado { flex-wrap: wrap; gap: .2rem .4rem; max-width: 62rem; margin: 0 auto; padding-top: .3rem; }
+.mas-de-8 .ficha-estado { width: 7rem; }
+.mas-de-8 .ficha-estado .fe-avatar { width: 2.8rem; height: 2.8rem; }
+.mas-de-8 .ficha-estado.hecho::after { right: 1.6rem; width: 1.2rem; height: 1.2rem; font-size: .8rem; }
+/* Subasta: pujas en dos columnas */
+.mas-de-8 .sb-centro { gap: 1.5rem; }
+.mas-de-8 .sb-lote { width: 18rem; }
+.mas-de-8 .sb-pujas { width: 44rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem .6rem; }
+.mas-de-8 .sb-puja { font-size: 1.05rem; padding: .1rem .5rem .1rem .2rem; gap: .4rem; }
+.mas-de-8 .sb-puja.gana { transform: scale(1.03); }
+.mas-de-8 .sb-puja .mini { width: 1.8rem; height: 1.8rem; }
+.mas-de-8 .sb-quien { width: 5.5rem; }
+.mas-de-8 .sb-cant { font-size: 1.15rem; min-width: 2.4rem; }
+.mas-de-8 .sb-sello { right: -.6rem; top: -1.2rem; font-size: .9rem; }
+/* Mentiroso con muchas respuestas (hasta 17) */
+.mas-de-8 .opciones-tele.muchas { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 1.1rem; column-gap: .6rem; }
+.mas-de-8 .opciones-tele.muchas .opcion-tele { font-size: 1.1rem; min-height: 2.9rem; padding: .3rem .6rem; gap: .5rem; }
+.mas-de-8 .opciones-tele.muchas .letra { width: 1.6rem; height: 1.6rem; font-size: .9rem; }
+.mas-de-8 .opcion-tele .votantes { left: 2.6rem; bottom: -1rem; gap: .1rem; }
+.mas-de-8 .opcion-tele .mini { width: 1.8rem; height: 1.8rem; }
+/* Laberinto: lista de jugadores en dos columnas */
+.mas-de-8 .lb-panel { width: 40rem; gap: .5rem; }
+.mas-de-8 .lb-jugadores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem .5rem; }
+.mas-de-8 .lb-j { grid-template-columns: 2rem 1fr 3.6rem; column-gap: .4rem; padding: .15rem .5rem .15rem .25rem; border-left-width: .35rem; }
+.mas-de-8 .lb-avatar { width: 2rem; height: 2rem; }
+.mas-de-8 .lb-nombre { font-size: 1rem; }
+.mas-de-8 .lb-estado { font-size: .85rem; }
+.mas-de-8 .lb-mensaje { font-size: 2.6rem; }

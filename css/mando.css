@@ -42,6 +42,9 @@ input { font: inherit; font-size: 1.3rem; padding: .7rem .9rem; border-radius: .
 .control.secundario { background: rgba(255,255,255,.2); color: #fff; box-shadow: none; }
 .control:active { transform: translateY(.2rem); box-shadow: none; }
 .control:disabled { opacity: .6; }
+.controles.numeros { display: grid; grid-template-columns: repeat(4, 1fr); }
+.controles.numeros::before { grid-column: 1 / -1; }
+.controles.numeros .control { padding: .8rem 0; font-size: 1.4rem; }
 #entrar .controles::before { content: none; }
 
 .aviso-reconectando { display: none; position: fixed; left: 0; right: 0; top: 0; background: #e0003a; text-align: center; padding: .4rem; font-weight: 800; }

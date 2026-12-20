@@ -1,8 +1,8 @@
 // Móvil = mando. Solo muestra lo que le manda la tele y le envía las pulsaciones.
 
-import { conectar, modoLocal } from './net.js?v=20261220s';
-import { avatarSVG } from './avatares.js?v=20261220s';
-import { esc } from './util.js?v=20261220s';
+import { conectar, modoLocal } from './net.js?v=20261220v';
+import { avatarSVG } from './avatares.js?v=20261220v';
+import { esc } from './util.js?v=20261220v';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -36,8 +36,30 @@ $('#form-entrar').addEventListener('submit', (e) => {
   localStorage.setItem('mj-nombre', nombre);
   aviso('');
   pedirPantallaEncendida();
+  pedirPermisoRedLocal();
   conectarSala();
 });
+
+// Chrome (desde 2025) no deja que una web conecte con aparatos de tu red local, como la tele,
+// sin el permiso «Red local». Con la tele de host la conexión va directa a su IP local, así que
+// sin ese permiso falla (con otros navegadores o con el portátil de host no pasa).
+// Chrome no pide el permiso por WebRTC, pero sí al hacer una petición a una IP local: la hacemos
+// (no hace falta que responda nadie) para que salga el aviso y el jugador pulse «Permitir».
+let permisoRedLocal = 'desconocido';
+function pedirPermisoRedLocal() {
+  if (modoLocal || !/Chrome\//.test(navigator.userAgent)) return;
+  const pedir = () => {
+    try { fetch('http://192.168.0.1:9/', { mode: 'no-cors', cache: 'no-store', targetAddressSpace: 'local' }).catch(() => {}); } catch (e) { /* nada */ }
+  };
+  try {
+    navigator.permissions.query({ name: 'local-network-access' }).then((p) => {
+      permisoRedLocal = p.state;
+      p.onchange = () => { permisoRedLocal = p.state; if (p.state === 'granted' && !unido) conectarSala(); };
+      if (p.state === 'prompt') { pedir(); aviso('Si Chrome te pide permiso para conectar con dispositivos de tu red, pulsa «Permitir».'); }
+    }).catch(() => pedir());
+  } catch (e) { pedir(); }
+}
+
 
 function aviso(t) { $('#aviso').textContent = t; }
 
@@ -74,7 +96,10 @@ function reconectar(motivo) {
   if (!unido) {
     mostrar('entrar');
     const enChrome = /Chrome\//.test(navigator.userAgent) && !/SamsungBrowser|Firefox|EdgA|OPR/.test(navigator.userAgent);
-    aviso('No se pudo conectar con la tele. Vuelve a intentarlo.' + (enChrome ? ' Si sigue sin ir, abre el enlace con otro navegador (Firefox o Samsung Internet).' : '') + (motivo ? ` (${motivo}; ${navigator.userAgent.replace(/^Mozilla\/5.0 /, '')})` : ''));
+    const consejo = !enChrome ? ''
+      : permisoRedLocal === 'denied' ? ' Chrome tiene bloqueado el permiso «Red local»: toca el icono a la izquierda de la dirección, entra en Permisos y ponlo en Permitir. O abre el enlace con otro navegador (Firefox o Samsung Internet).'
+      : ' Si sigue sin ir, abre el enlace con otro navegador (Firefox o Samsung Internet).';
+    aviso('No se pudo conectar con la tele. Vuelve a intentarlo.' + consejo + (motivo ? ` (${motivo} · red local: ${permisoRedLocal}; ${navigator.userAgent.replace(/^Mozilla\/5.0 /, '')})` : ''));
     return;
   }
   document.body.classList.add('reconectando');
@@ -577,6 +602,7 @@ function pintarControles(esLider, lista) {
   $('#yo-lider').hidden = !esLider;
   const zona = $('#controles');
   zona.hidden = !lista.length;
+  zona.classList.toggle('numeros', lista.length > 0 && lista.every((c) => c.mini));
   zona.innerHTML = lista.map((c) => `<button class="control ${c.principal ? 'principal' : ''} ${c.secundario ? 'secundario' : ''}" data-id="${esc(c.id)}">${esc(c.texto)}</button>`).join('');
   zona.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
     zona.querySelectorAll('button').forEach((x) => { x.disabled = true; });
