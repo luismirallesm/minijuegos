@@ -2,9 +2,9 @@
 // Sale una pregunta con respuesta numérica (la altura del Everest, el año en que
 // cayó el Muro…). Cada uno escribe su número en el móvil y gana quien más se acerque.
 
-import { esc, puntosPorPosicion, ordinal } from '../util.js?v=20261220c';
-import { atrilesHTML, atril, barraTele, recoger } from './comun.js?v=20261220c';
-import { DATOS } from './masomenos-datos.js?v=20261220c';
+import { esc, puntosPorPosicion, ordinal } from '../util.js?v=20261220d';
+import { atrilesHTML, atril, barraTele, recoger } from './comun.js?v=20261220d';
+import { DATOS } from './masomenos-datos.js?v=20261220d';
 
 const AJUSTES = {
   rondas: 3,

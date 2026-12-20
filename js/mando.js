@@ -1,8 +1,8 @@
 // Móvil = mando. Solo muestra lo que le manda la tele y le envía las pulsaciones.
 
-import { conectar, modoLocal } from './net.js?v=20261220c';
-import { avatarSVG } from './avatares.js?v=20261220c';
-import { esc } from './util.js?v=20261220c';
+import { conectar, modoLocal } from './net.js?v=20261220d';
+import { avatarSVG } from './avatares.js?v=20261220d';
+import { esc } from './util.js?v=20261220d';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -59,7 +59,7 @@ function conectarSala() {
   red = conectar(codigo, {
     abierto: () => red.enviar({ t: 'hola', id: miId, nombre: localStorage.getItem('mj-nombre') }),
     datos: recibir,
-    cierre: () => reconectar(),
+    cierre: (motivo) => reconectar(motivo),
     error: (tipo) => {
       if (tipo === 'no-existe' && !unido) {
         mostrar('entrar');
@@ -70,8 +70,12 @@ function conectarSala() {
   });
 }
 
-function reconectar() {
-  if (!unido) { mostrar('entrar'); aviso('Se perdió la conexión. Vuelve a intentarlo.'); return; }
+function reconectar(motivo) {
+  if (!unido) {
+    mostrar('entrar');
+    aviso('No se pudo conectar con la tele. Vuelve a intentarlo.' + (motivo ? ` (${motivo}; ${navigator.userAgent.replace(/^Mozilla\/5.0 /, '')})` : ''));
+    return;
+  }
   document.body.classList.add('reconectando');
   clearTimeout(reintento);
   reintento = setTimeout(conectarSala, 2000);

@@ -49,7 +49,10 @@ function anfitrionPeer(codigo, h) {
       if (pc) {
         pc.addEventListener('iceconnectionstatechange', () => {
           const s = pc.iceConnectionState;
-          if (s === 'failed' || s === 'closed' || s === 'disconnected') { dc.close(); cerrar(); }
+          clearTimeout(pc.__espera);
+          if (s === 'failed' || s === 'closed') { dc.close(); cerrar(); }
+          // «disconnected» a veces es pasajero: esperamos un poco antes de dar la conexión por perdida.
+          else if (s === 'disconnected') pc.__espera = setTimeout(() => { if (pc.iceConnectionState === 'disconnected') { dc.close(); cerrar(); } }, 4000);
         });
       }
     });
@@ -93,19 +96,30 @@ function clientePeer(codigo, h) {
   const peer = new Peer({ debug: 1 });
   let dc = null;
   let terminado = false;
-  const fin = () => { if (!terminado) { terminado = true; h.cierre(); peer.destroy(); } };
+  // Pistas para saber por qué falla (se enseñan en el móvil si no conecta).
+  const pistas = [];
+  const pista = (t) => { pistas.push(t); if (pistas.length > 6) pistas.shift(); };
+  const fin = (motivo) => {
+    if (terminado) return;
+    if (motivo) pista(motivo);
+    terminado = true; clearTimeout(limite); h.cierre(pistas.join(' · ')); peer.destroy();
+  };
+  const limite = setTimeout(() => { if (!dc || !dc.open) fin('tiempo agotado'); }, 20000);
 
   peer.on('open', () => {
+    pista('servidor ok');
     dc = peer.connect(PREFIJO + codigo.toLowerCase(), { reliable: true, serialization: 'json' });
-    dc.on('open', () => h.abierto());
+    dc.on('open', () => { clearTimeout(limite); h.abierto(); });
     dc.on('data', (m) => h.datos(m));
-    dc.on('close', fin);
-    dc.on('error', fin);
+    dc.on('close', () => fin('cerrada'));
+    dc.on('error', (e) => fin('error ' + (e && (e.type || e.message))));
+    const pc = dc.peerConnection;
+    if (pc) pc.addEventListener('iceconnectionstatechange', () => pista('ice ' + pc.iceConnectionState));
   });
   peer.on('error', (err) => {
     console.warn('PeerJS', err.type, err);
-    if (err.type === 'peer-unavailable') { terminado = true; h.error('no-existe'); peer.destroy(); }
-    else fin();
+    if (err.type === 'peer-unavailable') { terminado = true; clearTimeout(limite); h.error('no-existe'); peer.destroy(); }
+    else fin('peer ' + err.type);
   });
   return {
     enviar: (m) => { if (dc && dc.open) dc.send(m); },

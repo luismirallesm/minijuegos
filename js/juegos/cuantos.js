@@ -5,8 +5,8 @@
 // Estamos probando varios estilos de objetos: cada ronda usa uno distinto (lista
 // ESTILOS). Cuando elijamos los que más gustan, basta con dejar esos en la lista.
 
-import { esc, azar, puntosPorPosicion, ordinal } from '../util.js?v=20261220c';
-import { atrilesHTML, atril, barraTele, recoger, barajar } from './comun.js?v=20261220c';
+import { esc, azar, puntosPorPosicion, ordinal } from '../util.js?v=20261220d';
+import { atrilesHTML, atril, barraTele, recoger, barajar } from './comun.js?v=20261220d';
 
 const AJUSTES = {
   // Cuánto tiempo se ven los objetos: base + un poco por cada objeto, entre min y max
