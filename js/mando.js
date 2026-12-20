@@ -1,8 +1,8 @@
 // Móvil = mando. Solo muestra lo que le manda la tele y le envía las pulsaciones.
 
-import { conectar, modoLocal } from './net.js?v=20261220d';
-import { avatarSVG } from './avatares.js?v=20261220d';
-import { esc } from './util.js?v=20261220d';
+import { conectar, modoLocal } from './net.js?v=20261220e';
+import { avatarSVG } from './avatares.js?v=20261220e';
+import { esc } from './util.js?v=20261220e';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -73,7 +73,8 @@ function conectarSala() {
 function reconectar(motivo) {
   if (!unido) {
     mostrar('entrar');
-    aviso('No se pudo conectar con la tele. Vuelve a intentarlo.' + (motivo ? ` (${motivo}; ${navigator.userAgent.replace(/^Mozilla\/5.0 /, '')})` : ''));
+    const enChrome = /Chrome\//.test(navigator.userAgent) && !/SamsungBrowser|Firefox|EdgA|OPR/.test(navigator.userAgent);
+    aviso('No se pudo conectar con la tele. Vuelve a intentarlo.' + (enChrome ? ' Si sigue sin ir, abre el enlace con otro navegador (Firefox o Samsung Internet).' : '') + (motivo ? ` (${motivo}; ${navigator.userAgent.replace(/^Mozilla\/5.0 /, '')})` : ''));
     return;
   }
   document.body.classList.add('reconectando');
