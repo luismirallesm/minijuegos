@@ -45,9 +45,10 @@ function anfitrionPeer(codigo, h) {
       dc.on('data', (m) => h.datos(conn, m));
       dc.on('close', cerrar);
       dc.on('error', cerrar);
-      if (dc.peerConnection) {
-        dc.peerConnection.addEventListener('iceconnectionstatechange', () => {
-          const s = dc.peerConnection.iceConnectionState;
+      const pc = dc.peerConnection;
+      if (pc) {
+        pc.addEventListener('iceconnectionstatechange', () => {
+          const s = pc.iceConnectionState;
           if (s === 'failed' || s === 'closed' || s === 'disconnected') { dc.close(); cerrar(); }
         });
       }
