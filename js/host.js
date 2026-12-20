@@ -1,12 +1,12 @@
 // Pantalla común (tele / portátil). Es el "cerebro" de la partida:
 // guarda jugadores y puntos, decide qué ve cada móvil y ejecuta los minijuegos.
 
-import { crearAnfitrion, modoLocal } from './net.js?v=20261220w';
-import { avatarSVG, avatarLibre } from './avatares.js?v=20261220w';
-import { activar as activarAudio, sonido } from './sonido.js?v=20261220w';
-import { JUEGOS } from './juegos/index.js?v=20261220w';
-import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20261220w';
-import { girarRuleta } from './ruleta.js?v=20261220w';
+import { crearAnfitrion, modoLocal } from './net.js?v=20261220x';
+import { avatarSVG, avatarLibre } from './avatares.js?v=20261220x';
+import { activar as activarAudio, sonido } from './sonido.js?v=20261220x';
+import { JUEGOS } from './juegos/index.js?v=20261220x';
+import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20261220x';
+import { girarRuleta } from './ruleta.js?v=20261220x';
 
 const MAX_JUGADORES = 16;
 const MIN_JUGADORES = 2;
@@ -185,7 +185,10 @@ function fichaJugador(j, extra = '') {
 
 function urlMando() {
   const base = location.href.replace(/[^/]*([?#].*)?$/, '');
-  return `${base}mando.html?sala=${estado.codigo}${modoLocal ? '&local=1' : ''}`;
+  // «v» hace que el móvil no use un mando.html viejo de la caché (cambia con cada versión).
+  const guion = document.querySelector('script[src*="host.js"]');
+  const v = ((guion && guion.getAttribute('src') || '').match(/[?&]v=(\w+)/) || [])[1];
+  return `${base}mando.html?sala=${estado.codigo}${modoLocal ? '&local=1' : ''}${v ? '&v=' + v : ''}`;
 }
 
 function qrSVG(texto) {
