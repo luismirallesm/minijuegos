@@ -424,7 +424,10 @@ async function abrirSala() {
 
 document.getElementById('crear').addEventListener('click', async (e) => {
   activarAudio();
-  if (document.documentElement.requestFullscreen && !modoLocal) document.documentElement.requestFullscreen().catch(() => {});
+  try {
+    const pc = document.documentElement.requestFullscreen && !modoLocal ? document.documentElement.requestFullscreen() : null;
+    if (pc && pc.catch) pc.catch(() => {});
+  } catch (err) { /* algunos navegadores de tele no dejan pantalla completa */ }
   e.target.disabled = true;
   e.target.textContent = 'Creando sala…';
   try {
@@ -443,3 +446,4 @@ document.getElementById('crear').addEventListener('click', async (e) => {
 if (new URLSearchParams(location.search).has('auto')) document.getElementById('crear').click();
 
 window.__estado = estado; // para depurar desde la consola
+window.__teleLista = true; // lo mira js/compat.js para saber si el código cargó

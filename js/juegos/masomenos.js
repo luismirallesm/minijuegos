@@ -173,7 +173,7 @@ async function jugarRonda(ctx, ronda, dato, totales) {
       info.textContent = exacto ? '¡Exacto! 🎯' : `${respuestas[r.id] > dato.r ? 'Te pasas' : 'Te quedas corto'}`;
       a.dataset.puesto = r.puesto;
       a.insertAdjacentHTML('afterbegin', `<div class="medalla m${Math.min(r.puesto, 4)}">${ordinal(r.puesto)}<small>+${puntos[r.id]}</small></div>`);
-      if (r.puesto === 1) el.querySelector(`#mm-${CSS.escape(r.id)}`)?.classList.add('ganador');
+      if (r.puesto === 1) { const g = el.querySelector(`#mm-${CSS.escape(r.id)}`); if (g) g.classList.add('ganador'); }
     }
     a.classList.add('revelado');
     ctx.sonido.revela();
