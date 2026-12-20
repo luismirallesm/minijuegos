@@ -3,9 +3,9 @@
 // pero creíble. Luego se mezclan todas con la verdadera y cada uno intenta encontrar
 // la verdad. Puntos por acertar y por cada jugador que cae en tu mentira.
 
-import { esc } from '../util.js?v=20261220e';
-import { barraTele, recoger, barajar, normalizar, distancia } from './comun.js?v=20261220e';
-import { PREGUNTAS } from './mentiroso-preguntas.js?v=20261220e';
+import { esc } from '../util.js?v=20261220s';
+import { barraTele, recoger, barajar, normalizar, distancia } from './comun.js?v=20261220s';
+import { PREGUNTAS } from './mentiroso-preguntas.js?v=20261220s';
 
 const AJUSTES = {
   rondas: 3,
