@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#2a1a6e">
+  <title>Mando · Fiesta de Minijuegos</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="stylesheet" href="css/comun.css">
+  <link rel="stylesheet" href="css/mando.css">
+  <script src="vendor/peerjs.min.js"></script>
+  <script type="module" src="js/mando.js"></script>
+</head>
+<body class="movil">
+  <section id="entrar" class="capa">
+    <h1 class="logo pequeno">Fiesta de <span>Minijuegos</span></h1>
+    <p id="sala-txt" class="sala-txt"></p>
+    <form id="form-entrar">
+      <label id="fila-codigo">Código de sala
+        <input id="codigo" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD">
+      </label>
+      <label>Tu nombre
+        <input id="nombre" maxlength="14" autocomplete="nickname" placeholder="Escribe tu nombre">
+      </label>
+      <button class="control principal" type="submit">¡Unirme!</button>
+      <p id="aviso" class="aviso"></p>
+    </form>
+  </section>
+
+  <section id="cargando" class="capa" hidden>
+    <div class="girando"></div>
+    <p id="estado-texto">Conectando…</p>
+  </section>
+
+  <section id="juego" class="capa" hidden>
+    <header class="yo">
+      <span id="yo-avatar" class="yo-avatar"></span>
+      <span id="yo-nombre" class="yo-nombre"></span>
+      <span id="yo-lider" class="yo-lider" hidden>★ Líder</span>
+    </header>
+    <div id="vista" class="vista"></div>
+    <div id="controles" class="controles" hidden></div>
+    <div class="aviso-reconectando">Reconectando…</div>
+  </section>
+</body>
+</html>
