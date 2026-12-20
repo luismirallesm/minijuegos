@@ -3,8 +3,8 @@
 // UNA palabra intentando pensar como los demás. Ganas tantos puntos como personas
 // hayan escrito lo mismo que tú (tú incluido). Si nadie coincide contigo, 0.
 
-import { esc } from '../util.js';
-import { barraTele, recoger, barajar, normalizar, distancia } from './comun.js';
+import { esc } from '../util.js?v=20261220b';
+import { barraTele, recoger, barajar, normalizar, distancia } from './comun.js?v=20261220b';
 
 const AJUSTES = {
   rondas: 3,
