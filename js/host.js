@@ -6,6 +6,7 @@ import { avatarSVG, avatarLibre } from './avatares.js?v=20261220s';
 import { activar as activarAudio, sonido } from './sonido.js?v=20261220s';
 import { JUEGOS } from './juegos/index.js?v=20261220s';
 import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20261220s';
+import { girarRuleta, AJUSTES as AJUSTES_RULETA } from './ruleta.js?v=20261220e';
 
 const MAX_JUGADORES = 8;
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -15,7 +16,7 @@ const esquina = document.getElementById('esquina');
 
 const estado = {
   codigo: null,
-  fase: 'inicio', // inicio | sala | elegir | juego | marcador | final
+  fase: 'inicio', // inicio | sala | elegir | juego | marcador | ruleta | final
   jugadores: [], // { id, nombre, avatar, conn, puntos, rtts, vista }
   porConexion: new Map(),
   controles: { lista: [], fn: null },
@@ -361,7 +362,29 @@ function irAMarcador(def, res, sumas) {
   ponerControles([
     { id: 'seguir', texto: 'Siguiente minijuego', principal: true },
     { id: 'fin', texto: '🏁 Terminar partida', secundario: true },
-  ], (id) => (id === 'fin' ? irAFinal() : irAElegir()));
+  ], (id) => (id === 'fin' ? irAFinal() : irARuleta()));
+}
+
+async function irARuleta() {
+  if (!AJUSTES_RULETA.activa || !conectados().length) return irAElegir();
+  estado.fase = 'ruleta';
+  ponerControles([], null);
+  repintar = () => {}; // la ruleta pinta su propia pantalla
+  const ctx = { alAccion: null };
+  estado.juego = ctx;
+  try {
+    await girarRuleta({
+      el: app,
+      jugadores: estado.jugadores,
+      vistaTodos, sonido, avatarSVG,
+      escuchar: (fn) => { ctx.alAccion = fn; },
+    });
+  } catch (e) {
+    console.error(e);
+  }
+  estado.juego = null;
+  await esperarLider('Seguir');
+  irAElegir();
 }
 
 function irAFinal() {
