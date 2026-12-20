@@ -5,8 +5,8 @@
 // Para que no se haga pesado: pujas cortas, un lote relámpago, un cofre sorpresa
 // y los lotes pasan solos.
 
-import { esc, azar } from '../util.js?v=20261220e';
-import { atrilesHTML, atril, barraTele, recoger, barajar } from './comun.js?v=20261220e';
+import { esc, azar } from '../util.js?v=20261220s';
+import { atrilesHTML, atril, barraTele, recoger, barajar } from './comun.js?v=20261220s';
 
 const AJUSTES = {
   monedas: 100,
@@ -24,17 +24,17 @@ const OBJETOS = [
 const COFRE = [0, 1, 3, 12, 15]; // lo que puede haber dentro del cofre
 
 function prepararLotes() {
+  // Todo al azar: el orden de los lotes (el gran premio puede salir el primero),
+  // cuántos puntos vale cada uno y lo que hay en el cofre
   const objetos = barajar(OBJETOS);
-  const tipos = barajar(['normal', 'normal', 'cofre', 'relampago']);
-  const lotes = tipos.map((tipo, i) => {
+  const tipos = barajar(['normal', 'normal', 'cofre', 'relampago', 'gordo']);
+  return tipos.map((tipo, i) => {
     const [emoji, nombre] = objetos[i];
     if (tipo === 'cofre') return { tipo, emoji: '🎁', nombre: 'Cofre misterioso', valor: COFRE[Math.floor(Math.random() * COFRE.length)], oculto: true };
-    if (tipo === 'relampago') return { tipo, emoji, nombre, valor: azar(5, 9) };
-    return { tipo, emoji, nombre, valor: azar(3, 8) };
+    if (tipo === 'relampago') return { tipo, emoji, nombre, valor: azar(4, 10) };
+    if (tipo === 'gordo') return { tipo, emoji, nombre, valor: azar(10, 14) };
+    return { tipo, emoji, nombre, valor: azar(2, 9) };
   });
-  const [emoji, nombre] = objetos[4];
-  lotes.push({ tipo: 'final', emoji, nombre, valor: 12 });
-  return lotes;
 }
 
 export default {
@@ -83,7 +83,11 @@ async function jugarLote(ctx, i, lotes, monedas, puntos) {
   const n = lotes.length;
   const segundos = lote.tipo === 'relampago' ? AJUSTES.relampagoSegundos : AJUSTES.pujarSegundos;
   const valorTxt = lote.oculto ? '¿? pts' : `+${lote.valor} pts`;
-  const etiqueta = { relampago: '⚡ ¡LOTE RELÁMPAGO! ⚡', cofre: '¿Qué habrá dentro?', final: '⭐ GRAN PREMIO · ¡Último lote! ⭐' }[lote.tipo] || '';
+  const ultimo = i === n - 1;
+  const etiqueta = [
+    { relampago: '⚡ ¡LOTE RELÁMPAGO! ⚡', cofre: '¿Qué habrá dentro?', gordo: '⭐ GRAN PREMIO ⭐' }[lote.tipo],
+    ultimo ? '¡Último lote!' : '',
+  ].filter(Boolean).join(' · ');
 
   el.innerHTML = `
     <div class="subasta ${lote.tipo}">

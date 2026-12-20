@@ -1,23 +1,23 @@
 // Minijuego: ¿CUÁNTOS HAY?
-// Aparecen un montón de cosas en la tele durante 2 segundos. Cada jugador escribe
+// Aparecen un montón de cosas en la tele unos segundos. Cada jugador escribe
 // en el móvil cuántas cree que había. Gana quien más se acerque.
 //
 // Estamos probando varios estilos de objetos: cada ronda usa uno distinto (lista
 // ESTILOS). Cuando elijamos los que más gustan, basta con dejar esos en la lista.
 
-import { esc, azar, puntosPorPosicion, ordinal } from '../util.js?v=20261220e';
-import { atrilesHTML, atril, barraTele, recoger, barajar } from './comun.js?v=20261220e';
+import { esc, azar, puntosPorPosicion, ordinal } from '../util.js?v=20261220s';
+import { atrilesHTML, atril, barraTele, recoger, barajar } from './comun.js?v=20261220s';
 
 const AJUSTES = {
   // Cuánto tiempo se ven los objetos: base + un poco por cada objeto, entre min y max
-  verBase: 4,
-  verPorObjeto: 0.1,
-  verMin: 4,
-  verMax: 8,
+  verBase: 2.5,
+  verPorObjeto: 0.07,
+  verMin: 3,
+  verMax: 6,
   // Objetos en movimiento (cuesta más contarlos uno a uno): siempre si se llega al
   // tiempo máximo; si no, con esta probabilidad
   probMoverse: 0.5,
-  responderSegundos: 20,
+  responderSegundos: 15,
   // Un estilo por ronda, en este orden. Puedes repetir o quitar estilos.
   estilos: ['emojis', 'formas', 'busca'],
 };

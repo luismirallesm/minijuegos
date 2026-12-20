@@ -4,7 +4,7 @@ html { font-size: min(1.55vw, 2.75vh); }
 body.tele { overflow: hidden; }
 
 .fondo {
-  position: fixed; inset: -50%;
+  position: fixed; top: -50%; right: -50%; bottom: -50%; left: -50%;
   background: radial-gradient(circle, var(--morado2) 0%, var(--morado) 60%);
   z-index: -1;
 }
@@ -156,11 +156,13 @@ h2 small { opacity: .6; font-weight: 600; }
 .cuantos-mensaje { font-size: 2.2rem; font-weight: 900; min-height: 3.4rem; display: flex; align-items: center; justify-content: center; gap: .6rem; text-shadow: 0 .2rem 0 rgba(0,0,0,.4); }
 .lcd-cuenta { font-size: 2.6rem; }
 .cuantos-escenario { position: relative; flex: 1; min-height: 10rem; border-radius: 1.4rem; background: #f6f3ff; box-shadow: inset 0 0 0 .4rem rgba(0,0,0,.08), 0 .4rem 0 rgba(0,0,0,.25); overflow: hidden; }
-.cuantos-tapa { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: repeating-linear-gradient(45deg, #4b2bb3 0 2rem, #3d239a 2rem 4rem); font-size: 8rem; font-weight: 900; text-shadow: 0 .3rem 0 rgba(0,0,0,.4); }
+.cuantos-tapa { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: repeating-linear-gradient(45deg, #4b2bb3 0 2rem, #3d239a 2rem 4rem); font-size: 8rem; font-weight: 900; text-shadow: 0 .3rem 0 rgba(0,0,0,.4); }
 .cuantos-tapa.abierta { opacity: 0; pointer-events: none; }
 .cuantos-tapa.abierta.rapida { transition: opacity .4s; }
 .obj { position: absolute; transform: translate(-50%, -50%) rotate(var(--giro)); line-height: 1; width: 1em; height: 1em; display: flex; align-items: center; justify-content: center; }
 .obj svg { width: 100%; height: 100%; }
+/* Con la tapa puesta los objetos no se ven (también si la tapa fallara en algún navegador) */
+.cuantos-escenario:not(.mostrando):not(.contando) .obj { visibility: hidden; }
 .mostrando .obj.mueve { animation: nadar var(--vel) ease-in-out infinite alternate; }
 @keyframes nadar { to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(calc(var(--giro) * -1)); } }
 .contando .obj { opacity: .25; transition: opacity .15s; }
@@ -213,7 +215,7 @@ h2 small { opacity: .6; font-weight: 600; }
 .dibuja { flex: 1; width: 100%; min-width: 0; min-height: 0; display: flex; gap: 1.5rem; align-items: stretch; }
 .dibuja-lienzo-caja { position: relative; width: min(calc(100vh - 2rem), 58vw); height: min(calc(100vh - 2rem), 58vw); align-self: center; flex: none; border-radius: 1.2rem; background: #fff; box-shadow: 0 .4rem 0 rgba(0,0,0,.3); overflow: hidden; }
 #lienzo-tele { width: 100%; height: 100%; display: block; }
-.dibuja-tapa { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8rem; background: var(--morado2); font-size: 2.2rem; font-weight: 800; transition: opacity .4s; }
+.dibuja-tapa { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8rem; background: var(--morado2); font-size: 2.2rem; font-weight: 800; transition: opacity .4s; }
 .dibuja-tapa.fuera { opacity: 0; pointer-events: none; }
 .dibuja-tapa b { color: var(--amarillo); }
 .dibuja-avatar { width: 9rem; height: 9rem; animation: aparecer .5s ease-out; }
@@ -291,7 +293,7 @@ h2 small { opacity: .6; font-weight: 600; }
 .sb-valor.malo { background: #8a8aa0; color: #fff; }
 .subasta.relampago .sb-lote { background: linear-gradient(#fff7c2, #ffd23f); animation: aparecer .5s ease-out, temblor .25s linear 4 .5s; }
 .subasta.relampago .sb-etiqueta { background: #ff8a2b; }
-.subasta.final .sb-lote { box-shadow: 0 0 0 .4rem var(--amarillo), 0 0 3rem rgba(255,210,63,.6); }
+.subasta.gordo .sb-lote { box-shadow: 0 0 0 .4rem var(--amarillo), 0 0 3rem rgba(255,210,63,.6); }
 .subasta.cofre .sb-emoji { animation: temblor .4s linear infinite; }
 @keyframes temblor { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
 .sb-pujas { width: 30rem; display: flex; flex-direction: column; gap: .45rem; }
