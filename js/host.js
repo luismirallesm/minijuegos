@@ -1,12 +1,12 @@
 // Pantalla común (tele / portátil). Es el "cerebro" de la partida:
 // guarda jugadores y puntos, decide qué ve cada móvil y ejecuta los minijuegos.
 
-import { crearAnfitrion, modoLocal } from './net.js?v=20261220s';
-import { avatarSVG, avatarLibre } from './avatares.js?v=20261220s';
-import { activar as activarAudio, sonido } from './sonido.js?v=20261220s';
-import { JUEGOS } from './juegos/index.js?v=20261220s';
-import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20261220s';
-import { girarRuleta, AJUSTES as AJUSTES_RULETA } from './ruleta.js?v=20261220e';
+import { crearAnfitrion, modoLocal } from './net.js?v=20261220t';
+import { avatarSVG, avatarLibre } from './avatares.js?v=20261220t';
+import { activar as activarAudio, sonido } from './sonido.js?v=20261220t';
+import { JUEGOS } from './juegos/index.js?v=20261220t';
+import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20261220t';
+import { girarRuleta } from './ruleta.js?v=20261220t';
 
 const MAX_JUGADORES = 8;
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -269,9 +269,11 @@ function irAElegir() {
   repintar = pintarElegir;
   const lista = JUEGOS.map((g) => ({ id: g.id, texto: `${g.icono} ${g.nombre}` }));
   if (JUEGOS.length > 1) lista.push({ id: 'azar', texto: '🎲 Al azar' });
+  if (estado.jugados) lista.push({ id: 'ruleta', texto: '🎡 Ruleta de premios' });
   if (estado.jugados) lista.push({ id: 'fin', texto: '🏁 Terminar partida', secundario: true });
   ponerControles(lista, (id) => {
     if (id === 'fin') return irAFinal();
+    if (id === 'ruleta') return irARuleta();
     const g = id === 'azar' ? JUEGOS[Math.floor(Math.random() * JUEGOS.length)] : JUEGOS.find((x) => x.id === id);
     if (g) jugarMinijuego(g);
   });
@@ -362,11 +364,11 @@ function irAMarcador(def, res, sumas) {
   ponerControles([
     { id: 'seguir', texto: 'Siguiente minijuego', principal: true },
     { id: 'fin', texto: '🏁 Terminar partida', secundario: true },
-  ], (id) => (id === 'fin' ? irAFinal() : irARuleta()));
+  ], (id) => (id === 'fin' ? irAFinal() : irAElegir()));
 }
 
 async function irARuleta() {
-  if (!AJUSTES_RULETA.activa || !conectados().length) return irAElegir();
+  if (!conectados().length) return irAElegir();
   estado.fase = 'ruleta';
   ponerControles([], null);
   repintar = () => {}; // la ruleta pinta su propia pantalla

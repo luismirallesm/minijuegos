@@ -34,7 +34,7 @@ Los ajustes de cada minijuego (rondas, tiempos…) están arriba del todo de su 
 
 ### 🎡 Ruleta de premios
 
-Después de cada minijuego (al pulsar «Siguiente minijuego») la tele sortea a un jugador, que gira la ruleta desde su móvil
+A partir del primer minijuego, el líder puede elegir «🎡 Ruleta de premios» en su menú. La tele sortea a un jugador, que gira la ruleta desde su móvil
 (si no gira en 10 s, gira sola). Cada casilla ocupa en la rueda lo que pesa su probabilidad, y lo malo sale más:
 
 | Casilla | Prob. | Efecto |
@@ -49,7 +49,7 @@ Después de cada minijuego (al pulsar «Siguiente minijuego») la tele sortea a 
 | 🔄 Cambio | 6 % | Cambias tus puntos con quien elijas (15 s; si no, con quien más tiene) |
 | 👑 x3 | 4 % | Tus puntos por 3 |
 
-Casillas y probabilidades en `CASILLAS` de `js/ruleta.js`; para quitar la ruleta, `AJUSTES.activa = false`.
+Casillas y probabilidades en `CASILLAS` de `js/ruleta.js`.
 
 ### Puntos
 

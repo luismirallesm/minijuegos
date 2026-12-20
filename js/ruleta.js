@@ -1,12 +1,11 @@
 // RULETA DE PREMIOS
-// Entre minijuegos, un jugador gira una ruleta que cambia sus puntos del marcador
+// El líder la elige en el menú de minijuegos y un jugador al azar gira una ruleta que cambia sus puntos del marcador
 // general. Lo malo sale más que lo bueno: cada casilla ocupa en la rueda lo que
 // pesa su probabilidad, así se ve de un vistazo lo difícil que es el x3.
 
-import { esc, espera } from './util.js?v=20261220e';
+import { esc, espera } from './util.js?v=20261220t';
 
 export const AJUSTES = {
-  activa: true, // sale tras cada minijuego (al pulsar «Siguiente minijuego»)
   segundosParaGirar: 10, // si no gira en este tiempo, gira sola
   segundosElegir: 15, // para elegir con quién cambiar puntos
   vueltas: 5, // vueltas completas antes de pararse
