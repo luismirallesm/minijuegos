@@ -1,11 +1,12 @@
 // Pantalla común (tele / portátil). Es el "cerebro" de la partida:
 // guarda jugadores y puntos, decide qué ve cada móvil y ejecuta los minijuegos.
 
-import { crearAnfitrion, modoLocal } from './net.js?v=20261220t';
-import { avatarSVG, avatarLibre } from './avatares.js?v=20261220t';
-import { activar as activarAudio, sonido } from './sonido.js?v=20261220t';
-import { JUEGOS } from './juegos/index.js?v=20261220t';
-import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20261220t';
+import { crearAnfitrion, modoLocal } from './net.js?v=20261220w';
+import { avatarSVG, avatarLibre } from './avatares.js?v=20261220w';
+import { activar as activarAudio, sonido } from './sonido.js?v=20261220w';
+import { JUEGOS } from './juegos/index.js?v=20261220w';
+import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20261220w';
+import { girarRuleta } from './ruleta.js?v=20261220w';
 
 const MAX_JUGADORES = 16;
 const MIN_JUGADORES = 2;
@@ -16,7 +17,7 @@ const esquina = document.getElementById('esquina');
 
 const estado = {
   codigo: null,
-  fase: 'inicio', // inicio | sala | elegir | juego | marcador | final
+  fase: 'inicio', // inicio | sala | elegir | juego | marcador | ruleta | final
   jugadores: [], // { id, nombre, avatar, conn, puntos, rtts, vista }
   porConexion: new Map(),
   controles: { lista: [], fn: null },
@@ -304,9 +305,11 @@ function irAElegir() {
   repintarPantalla = pintarElegir;
   const lista = JUEGOS.map((g) => ({ id: g.id, texto: `${g.icono} ${g.nombre}` }));
   if (JUEGOS.length > 1) lista.push({ id: 'azar', texto: '🎲 Al azar' });
+  if (estado.jugados) lista.push({ id: 'ruleta', texto: '🎡 Ruleta de premios' });
   if (estado.jugados) lista.push({ id: 'fin', texto: '🏁 Terminar partida', secundario: true });
   ponerControles(lista, (id) => {
     if (id === 'fin') return irAFinal();
+    if (id === 'ruleta') return irARuleta();
     const g = id === 'azar' ? JUEGOS[Math.floor(Math.random() * JUEGOS.length)] : JUEGOS.find((x) => x.id === id);
     if (g) jugarMinijuego(g);
   });
@@ -398,6 +401,28 @@ function irAMarcador(def, res, sumas) {
     { id: 'seguir', texto: 'Siguiente minijuego', principal: true },
     { id: 'fin', texto: '🏁 Terminar partida', secundario: true },
   ], (id) => (id === 'fin' ? irAFinal() : irAElegir()));
+}
+
+async function irARuleta() {
+  if (!conectados().length) return irAElegir();
+  estado.fase = 'ruleta';
+  ponerControles([], null);
+  repintarPantalla = () => {}; // la ruleta pinta su propia pantalla
+  const ctx = { alAccion: null };
+  estado.juego = ctx;
+  try {
+    await girarRuleta({
+      el: app,
+      jugadores: estado.jugadores,
+      vistaTodos, sonido, avatarSVG,
+      escuchar: (fn) => { ctx.alAccion = fn; },
+    });
+  } catch (e) {
+    console.error(e);
+  }
+  estado.juego = null;
+  await esperarLider('Seguir');
+  irAElegir();
 }
 
 function irAFinal() {

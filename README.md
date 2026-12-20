@@ -32,6 +32,25 @@ Consejos:
 
 Los ajustes de cada minijuego (rondas, tiempos…) están arriba del todo de su archivo, p. ej. `js/juegos/reloj.js`.
 
+### 🎡 Ruleta de premios
+
+A partir del primer minijuego, el líder puede elegir «🎡 Ruleta de premios» en su menú. La tele sortea a un jugador, que gira la ruleta desde su móvil
+(si no gira en 10 s, gira sola). Cada casilla ocupa en la rueda lo que pesa su probabilidad, y lo malo sale más:
+
+| Casilla | Prob. | Efecto |
+|---|---|---|
+| 💸 -5 | 17 % | Pierdes 5 puntos (no baja de 0) |
+| 😐 Nada | 16 % | Te quedas igual |
+| ✂️ ÷2 | 15 % | Tus puntos entre 2 (redondeando hacia abajo) |
+| 🎁 Regala 3 | 12 % | Regalas 3 puntos a quien va último |
+| 💰 +5 | 11 % | Ganas 5 puntos |
+| ⭐ x2 | 10 % | Tus puntos por 2 |
+| 💀 ÷3 | 9 % | Tus puntos entre 3 |
+| 🔄 Cambio | 6 % | Cambias tus puntos con quien elijas (15 s; si no, con quien más tiene) |
+| 👑 x3 | 4 % | Tus puntos por 3 |
+
+Casillas y probabilidades en `CASILLAS` de `js/ruleta.js`.
+
 ### Puntos
 
 - En cada ronda: con N jugadores, el 1º se lleva N puntos, el 2º N-1… Empates comparten puesto. Quien no participa, 0.
