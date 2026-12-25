@@ -3,12 +3,12 @@
 // pero creíble. Luego se mezclan todas con la verdadera y cada uno intenta encontrar
 // la verdad. Puntos por acertar y por cada jugador que cae en tu mentira.
 
-import { esc, ritmo } from '../util.js?v=20261225zb';
-import { barraTele, recoger, barajar, normalizar, distancia } from './comun.js?v=20261225zb';
-import { PREGUNTAS } from './mentiroso-preguntas.js?v=20261225zb';
+import { esc, ritmo } from '../util.js?v=20261225zd';
+import { barraTele, recoger, barajar, normalizar, distancia } from './comun.js?v=20261225zd';
+import { PREGUNTAS } from './mentiroso-preguntas.js?v=20261225zd';
 
 const AJUSTES = {
-  rondas: 3,
+  rondas: 3, // las que salen marcadas; el líder puede elegir otras
   escribirSegundos: 60,
   votarSegundos: 30,
   votarExtra: 1.5, // segundos más por cada respuesta a partir de la décima (hay más que leer)
@@ -31,11 +31,11 @@ export default {
 
   async jugar(ctx) {
     const totales = Object.fromEntries(ctx.jugadores.map((p) => [p.id, 0]));
-    for (let ronda = 1; ronda <= AJUSTES.rondas; ronda++) {
+    for (let ronda = 1; ronda <= ctx.rondas; ronda++) {
       const puntos = await jugarRonda(ctx, ronda, elegirPregunta(), totales);
       Object.entries(puntos).forEach(([id, p]) => { totales[id] += p; });
       pintarTotales(ctx, totales);
-      await ctx.esperarLider(ronda === AJUSTES.rondas ? 'Ver resultados' : 'Siguiente pregunta');
+      await ctx.esperarLider(ronda === ctx.rondas ? 'Ver resultados' : 'Siguiente pregunta');
     }
     return totales;
   },
@@ -81,7 +81,7 @@ async function jugarRonda(ctx, ronda, q, totales) {
 
   el.innerHTML = `
     <div class="mentiroso">
-      <div class="reloj-cabecera"><span class="ronda">Pregunta ${ronda}/${AJUSTES.rondas}</span><span class="objetivo-peq" id="fase">Escribe una mentira</span></div>
+      <div class="reloj-cabecera"><span class="ronda">Pregunta ${ronda}/${ctx.rondas}</span><span class="objetivo-peq" id="fase">Escribe una mentira</span></div>
       <div class="tarjeta pregunta-tarjeta" id="pregunta">${conHueco(q.p, '<span class="hueco">?</span>')}</div>
       <div id="tiempo" class="tiempo-tele"></div>
       <div class="zona-respuestas" id="zona"></div>

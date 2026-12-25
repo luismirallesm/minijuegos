@@ -2,12 +2,12 @@
 // Sale una pregunta con respuesta numérica (la altura del Everest, el año en que
 // cayó el Muro…). Cada uno escribe su número en el móvil y gana quien más se acerque.
 
-import { esc, puntosPorPosicion, ordinal, ritmo } from '../util.js?v=20261225zb';
-import { atrilesHTML, atril, barraTele, recoger } from './comun.js?v=20261225zb';
-import { DATOS } from './masomenos-datos.js?v=20261225zb';
+import { esc, puntosPorPosicion, ordinal, ritmo } from '../util.js?v=20261225zd';
+import { atrilesHTML, atril, barraTele, recoger } from './comun.js?v=20261225zd';
+import { DATOS } from './masomenos-datos.js?v=20261225zd';
 
 const AJUSTES = {
-  rondas: 3,
+  rondas: 3, // las que salen marcadas; el líder puede elegir otras
   responderSegundos: 20,
   bonusExacto: 2, // puntos extra si alguien clava el número
 };
@@ -30,11 +30,11 @@ export default {
 
   async jugar(ctx) {
     const totales = Object.fromEntries(ctx.jugadores.map((p) => [p.id, 0]));
-    for (let ronda = 1; ronda <= AJUSTES.rondas; ronda++) {
+    for (let ronda = 1; ronda <= ctx.rondas; ronda++) {
       const puntos = await jugarRonda(ctx, ronda, elegirDato(), totales);
       Object.entries(puntos).forEach(([id, p]) => { totales[id] += p; });
       ctx.jugadores.forEach((p) => { const a = atril(ctx, p.id); if (a) a.dataset.total = `Total: ${totales[p.id]} pts`; });
-      await ctx.esperarLider(ronda === AJUSTES.rondas ? 'Ver resultados' : 'Siguiente pregunta');
+      await ctx.esperarLider(ronda === ctx.rondas ? 'Ver resultados' : 'Siguiente pregunta');
     }
     return totales;
   },
@@ -70,7 +70,7 @@ async function jugarRonda(ctx, ronda, dato, totales) {
 
   el.innerHTML = `
     <div class="masomenos">
-      <div class="reloj-cabecera"><span class="ronda">Pregunta ${ronda}/${AJUSTES.rondas}</span><span class="objetivo-peq" id="fase">¡Responde en el móvil!</span></div>
+      <div class="reloj-cabecera"><span class="ronda">Pregunta ${ronda}/${ctx.rondas}</span><span class="objetivo-peq" id="fase">¡Responde en el móvil!</span></div>
       <div class="tarjeta pregunta-tarjeta mm-pregunta">${esc(dato.p)}</div>
       <div id="tiempo" class="tiempo-tele"></div>
       <div class="mm-zona" id="zona">

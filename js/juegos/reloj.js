@@ -3,10 +3,10 @@
 // segundo 2 y el 3. Cada jugador pulsa en su móvil cuando cree que ha llegado al
 // objetivo. Gana quien más se acerque (por arriba o por abajo).
 
-import { esc, segundos, azar, puntosPorPosicion, ordinal, ritmo } from '../util.js?v=20261225zb';
+import { esc, segundos, azar, puntosPorPosicion, ordinal, ritmo } from '../util.js?v=20261225zd';
 
 const AJUSTES = {
-  rondas: 3,
+  rondas: 3, // las que salen marcadas; el líder puede elegir otras
   objetivoMin: 8, // segundos
   objetivoMax: 15,
   ocultarMin: 2.0, // el reloj se esconde en un momento al azar entre estos dos
@@ -28,7 +28,7 @@ export default {
     const totales = Object.fromEntries(ctx.jugadores.map((p) => [p.id, 0]));
     let anterior = null;
 
-    for (let ronda = 1; ronda <= AJUSTES.rondas; ronda++) {
+    for (let ronda = 1; ronda <= ctx.rondas; ronda++) {
       let objetivo;
       do { objetivo = azar(AJUSTES.objetivoMin, AJUSTES.objetivoMax); } while (objetivo === anterior);
       anterior = objetivo;
@@ -36,7 +36,7 @@ export default {
       res.forEach((r) => { totales[r.id] += r.puntos; });
       pintarTotales(ctx, totales);
 
-      const ultima = ronda === AJUSTES.rondas;
+      const ultima = ronda === ctx.rondas;
       await ctx.esperarLider(ultima ? 'Ver resultados' : 'Siguiente ronda');
     }
     return totales;
@@ -50,7 +50,7 @@ async function jugarRonda(ctx, ronda, objetivo, totales) {
   el.innerHTML = `
     <div class="reloj">
       <div class="reloj-cabecera">
-        <span class="ronda">Ronda ${ronda}/${AJUSTES.rondas}</span>
+        <span class="ronda">Ronda ${ronda}/${ctx.rondas}</span>
         <span class="objetivo-peq">Objetivo: <b>${segundos(objetivo)}</b> s</span>
       </div>
       <div class="reloj-escenario">

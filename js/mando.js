@@ -1,8 +1,8 @@
 // Móvil = mando. Solo muestra lo que le manda la tele y le envía las pulsaciones.
 
-import { conectar, modoLocal } from './net.js?v=20261225zb';
-import { avatarSVG, avatarValido, avatarAlAzar, OPCIONES } from './avatares.js?v=20261225zb';
-import { esc } from './util.js?v=20261225zb';
+import { conectar, modoLocal } from './net.js?v=20261225zd';
+import { avatarSVG, avatarValido, avatarAlAzar, OPCIONES } from './avatares.js?v=20261225zd';
+import { esc } from './util.js?v=20261225zd';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
