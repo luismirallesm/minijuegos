@@ -7,6 +7,19 @@
 
 const PREFIJO = 'mjfiesta-v1-';
 
+// Servidores que ayudan a los móviles a encontrar el camino hasta la tele.
+// STUN solo dice a cada uno su dirección pública. TURN es un respaldo que reenvía los mensajes
+// cuando no hay camino directo (otra wifi, red de invitados, 5G…): basta con que lo use el móvil.
+// Los TURN que trae PeerJS por defecto están retirados, por eso no usamos su configuración.
+const TURN = []; // p. ej. { urls: 'turn:…', username: '…', credential: '…' }
+const OPCIONES_PEER = {
+  debug: 1,
+  config: {
+    iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }, ...TURN],
+    sdpSemantics: 'unified-plan',
+  },
+};
+
 export const modoLocal = new URLSearchParams(location.search).has('local');
 
 // ---------------------------------------------------------------------------
@@ -24,7 +37,7 @@ export function crearAnfitrion(codigo, h) {
 
 function anfitrionPeer(codigo, h) {
   return new Promise((resolver, rechazar) => {
-    const peer = new Peer(PREFIJO + codigo.toLowerCase(), { debug: 1 });
+    const peer = new Peer(PREFIJO + codigo.toLowerCase(), OPCIONES_PEER);
     let abierto = false;
 
     peer.on('open', () => { abierto = true; resolver({ cerrar: () => peer.destroy() }); });
@@ -85,26 +98,49 @@ function anfitrionLocal(codigo, h) {
 // ---------------------------------------------------------------------------
 
 /**
- * Conecta con la sala. h = { abierto(), datos(msg), cierre(), error(tipo) }
+ * Conecta con la sala. h = { abierto(), datos(msg), cierre(motivo, red), error(tipo) }
  * Devuelve { enviar(msg), cerrar() }.
  */
 export function conectar(codigo, h) {
   return modoLocal ? clienteLocal(codigo, h) : clientePeer(codigo, h);
 }
 
+/** Direcciones IPv4 públicas (candidatos «srflx») que aparecen en un SDP. */
+export function ipsPublicas(sdp) {
+  const ips = [];
+  String(sdp || '').split(/\r?\n/).forEach((l) => {
+    const m = l.match(/^a=candidate:\S+ \d+ \S+ \d+ (\d+\.\d+\.\d+\.\d+) \d+ typ srflx/);
+    if (m && !ips.includes(m[1])) ips.push(m[1]);
+  });
+  return ips;
+}
+
+/**
+ * ¿Salen el móvil y la tele a internet por el mismo router? 'misma', 'distinta' o 'desconocida'.
+ * No guarda ni enseña las direcciones.
+ */
+export function compararRedes(pc) {
+  if (!pc) return 'desconocida';
+  const mias = ipsPublicas(pc.localDescription && pc.localDescription.sdp);
+  const suyas = ipsPublicas(pc.remoteDescription && pc.remoteDescription.sdp);
+  if (!mias.length || !suyas.length) return 'desconocida';
+  return mias.some((ip) => suyas.includes(ip)) ? 'misma' : 'distinta';
+}
+
 function clientePeer(codigo, h) {
-  const peer = new Peer({ debug: 1 });
+  const peer = new Peer(OPCIONES_PEER);
   let dc = null;
   let terminado = false;
+  let pc = null;
   // Pistas para saber por qué falla (se enseñan en el móvil si no conecta).
   const pistas = [];
   const pista = (t) => { pistas.push(t); if (pistas.length > 6) pistas.shift(); };
   const fin = (motivo) => {
     if (terminado) return;
     if (motivo) pista(motivo);
-    terminado = true; clearTimeout(limite); h.cierre(pistas.join(' · ')); peer.destroy();
+    terminado = true; clearTimeout(limite); h.cierre(pistas.join(' · '), compararRedes(pc)); peer.destroy();
   };
-  const limite = setTimeout(() => { if (!dc || !dc.open) fin('tiempo agotado'); }, 20000);
+  const limite = setTimeout(() => { if (!dc || !dc.open) fin('tiempo agotado'); }, 12000);
 
   peer.on('open', () => {
     pista('servidor ok');
@@ -113,7 +149,7 @@ function clientePeer(codigo, h) {
     dc.on('data', (m) => h.datos(m));
     dc.on('close', () => fin('cerrada'));
     dc.on('error', (e) => fin('error ' + (e && (e.type || e.message))));
-    const pc = dc.peerConnection;
+    pc = dc.peerConnection;
     if (pc) pc.addEventListener('iceconnectionstatechange', () => pista('ice ' + pc.iceConnectionState));
   });
   peer.on('error', (err) => {
