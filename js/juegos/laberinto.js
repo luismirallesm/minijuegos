@@ -4,9 +4,9 @@
 // el último punto bueno y sigues desde ahí. La tele enseña en directo por dónde va
 // cada uno. Puntos por orden de llegada; quien no llega, 0.
 
-import { esc, segundos, puntosPorPosicion, ordinal } from '../util.js?v=20261225za';
-import { AVATARES } from '../avatares.js?v=20261225za';
-import { barraTele } from './comun.js?v=20261225za';
+import { esc, segundos, puntosPorPosicion, ordinal } from '../util.js?v=20261225zc';
+import { AVATARES } from '../avatares.js?v=20261225zc';
+import { barraTele } from './comun.js?v=20261225zc';
 
 const AJUSTES = {
   limite: 30, // segundos por ronda
