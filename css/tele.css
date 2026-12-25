@@ -445,3 +445,4 @@ h2 small { opacity: .6; font-weight: 600; }
 /* Botón de la sala para cuando un móvil no conecta (solo con portátil) */
 .boton-ayuda { font: inherit; font-size: .9rem; font-weight: 700; padding: .4rem .9rem; border: .12rem solid currentColor; border-radius: 1rem; background: transparent; color: inherit; cursor: pointer; }
 .ayuda-red { font-size: .9rem; margin: 0; max-width: 16rem; text-align: center; }
+.con-ayuda .qr { width: 12.5rem; height: 12.5rem; }

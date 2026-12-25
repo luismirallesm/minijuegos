@@ -247,7 +247,7 @@ function pintarSala() {
     <section class="pantalla sala">
       <h1 class="logo">Fiesta de <span>Minijuegos</span></h1>
       <div class="sala-cuerpo">
-        <div class="tarjeta qr-caja">
+        <div class="tarjeta qr-caja ${puedeAyudarRed ? 'con-ayuda' : ''}">
           <div class="qr">${qrSVG(urlMando())}</div>
           <p class="qr-texto">Escanea con el móvil para unirte</p>
           <p class="codigo">Código: <b>${estado.codigo}</b></p>
