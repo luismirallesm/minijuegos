@@ -19,7 +19,7 @@ body.tele { overflow: hidden; }
 @keyframes girar { to { transform: rotate(360deg); } }
 
 #app { height: 100vh; display: flex; }
-.pantalla { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem 2.5rem; gap: 1.2rem; text-align: center; }
+.pantalla { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem 2.5rem; gap: 1.2rem; text-align: center; }
 .titulo { font-size: 3rem; margin: 0; font-weight: 900; text-shadow: 0 .2rem 0 rgba(0,0,0,.35); }
 .pista { font-size: 1.15rem; opacity: .9; margin: 0; }
 .sub { font-size: 1.4rem; line-height: 1.5; margin: 0; }
@@ -354,7 +354,7 @@ h2 small { opacity: .6; font-weight: 600; }
 .mas-de-8 .elegir-cuerpo > .tarjeta:first-child { min-width: 34rem; }
 .mas-de-8 .final-cuerpo { width: 100%; justify-content: center; }
 .mas-de-8 .podio { flex: none; gap: 1rem; }
-.mas-de-8 .final .tarjeta { min-width: 0; flex: 0 0 29rem; }
+.mas-de-8 .final .tarjeta { min-width: 0; flex: 0 0 30rem; }
 
 .mas-de-8 .atriles { flex-wrap: wrap; gap: .35rem .5rem; }
 .mas-de-8 .atril { flex: 0 0 calc((100% - 3.5rem) / 8); }
