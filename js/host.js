@@ -1,12 +1,13 @@
 // Pantalla común (tele / portátil). Es el "cerebro" de la partida:
 // guarda jugadores y puntos, decide qué ve cada móvil y ejecuta los minijuegos.
 
-import { crearAnfitrion, modoLocal } from './net.js?v=20261225t';
-import { avatarSVG, avatarLibre } from './avatares.js?v=20261225t';
-import { activar as activarAudio, sonido } from './sonido.js?v=20261225t';
-import { JUEGOS } from './juegos/index.js?v=20261225t';
-import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20261225t';
-import { girarRuleta } from './ruleta.js?v=20261225t';
+import { crearAnfitrion, modoLocal } from './net.js?v=20261225u';
+import { hayRespaldo, claveValida, nuevaClave } from './respaldo.js?v=20261225u';
+import { avatarSVG, avatarLibre } from './avatares.js?v=20261225u';
+import { activar as activarAudio, sonido } from './sonido.js?v=20261225u';
+import { JUEGOS } from './juegos/index.js?v=20261225u';
+import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20261225u';
+import { girarRuleta } from './ruleta.js?v=20261225u';
 
 const MAX_JUGADORES = 16;
 const MIN_JUGADORES = 2;
@@ -183,12 +184,19 @@ function fichaJugador(j, extra = '') {
   </div>`;
 }
 
+// Clave para cifrar la conexión de respaldo (ver respaldo.js). Se conserva al recargar, como el código.
+let claveRespaldo = '';
+if (hayRespaldo && !modoLocal) {
+  claveRespaldo = sessionStorage.getItem('mj-clave');
+  if (!claveValida(claveRespaldo)) { claveRespaldo = nuevaClave(); sessionStorage.setItem('mj-clave', claveRespaldo); }
+}
+
 function urlMando() {
   const base = location.href.replace(/[^/]*([?#].*)?$/, '');
   // «v» hace que el móvil no use un mando.html viejo de la caché (cambia con cada versión).
   const guion = document.querySelector('script[src*="host.js"]');
   const v = ((guion && guion.getAttribute('src') || '').match(/[?&]v=(\w+)/) || [])[1];
-  return `${base}mando.html?sala=${estado.codigo}${modoLocal ? '&local=1' : ''}${v ? '&v=' + v : ''}`;
+  return `${base}mando.html?sala=${estado.codigo}${modoLocal ? '&local=1' : ''}${v ? '&v=' + v : ''}${claveRespaldo ? '#k=' + claveRespaldo : ''}`;
 }
 
 function qrSVG(texto) {
@@ -251,7 +259,7 @@ function pintarSala() {
           <div class="qr">${qrSVG(urlMando())}</div>
           <p class="qr-texto">Escanea con el móvil para unirte</p>
           <p class="codigo">Código: <b>${estado.codigo}</b></p>
-          <p class="url-pequena">${esc(urlMando().replace(/^https?:\/\//, ''))}</p>
+          <p class="url-pequena">${esc(urlMando().replace(/^https?:\/\/|#.*$/g, ''))}</p>
           ${ayudaRedHTML()}
         </div>
         <div class="tarjeta sala-jugadores">
@@ -506,7 +514,7 @@ async function abrirSala() {
       await crearAnfitrion(codigo, {
         conexion: alConectar, datos: alDatos, cierre: alCerrar,
         error: (t) => { esquina.dataset.error = t; },
-      });
+      }, claveRespaldo);
       estado.codigo = codigo;
       sessionStorage.setItem('mj-sala', codigo);
       return;

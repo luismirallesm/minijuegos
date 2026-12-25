@@ -5,6 +5,8 @@
 // Con ?local=1 en la URL usa BroadcastChannel, que solo funciona entre pestañas
 // del mismo navegador: sirve para probar en el ordenador sin móviles.
 
+import { anfitrionRespaldo, clienteRespaldo, hayRespaldo, claveValida } from './respaldo.js?v=20261225u';
+
 const PREFIJO = 'mjfiesta-v1-';
 
 // Servidores que ayudan a los móviles a encontrar el camino hasta la tele.
@@ -30,9 +32,14 @@ export const modoLocal = new URLSearchParams(location.search).has('local');
  * Abre la sala. Devuelve una promesa que se resuelve cuando la sala está lista.
  * h = { conexion(conn), datos(conn, msg), cierre(conn), error(texto) }
  * conn = { id, enviar(msg) }
+ * Con `clave`, los móviles que no lleguen directamente pueden entrar por el respaldo.
  */
-export function crearAnfitrion(codigo, h) {
-  return modoLocal ? anfitrionLocal(codigo, h) : anfitrionPeer(codigo, h);
+export function crearAnfitrion(codigo, h, clave) {
+  if (modoLocal) return anfitrionLocal(codigo, h);
+  return anfitrionPeer(codigo, h).then((sala) => {
+    if (hayRespaldo && claveValida(clave)) anfitrionRespaldo(clave, h).catch((e) => console.warn('Sin respaldo', e));
+    return sala;
+  });
 }
 
 function anfitrionPeer(codigo, h) {
@@ -101,8 +108,60 @@ function anfitrionLocal(codigo, h) {
  * Conecta con la sala. h = { abierto(), datos(msg), cierre(motivo, red), error(tipo) }
  * Devuelve { enviar(msg), cerrar() }.
  */
-export function conectar(codigo, h) {
-  return modoLocal ? clienteLocal(codigo, h) : clientePeer(codigo, h);
+export function conectar(codigo, h, clave) {
+  if (modoLocal) return clienteLocal(codigo, h);
+  return hayRespaldo && claveValida(clave) ? clienteConRespaldo(codigo, h, clave) : clientePeer(codigo, h);
+}
+
+const MARGEN_DIRECTA = 5000; // ventaja que damos a la conexión directa antes de probar el respaldo
+let usarRespaldoYa = false; // este móvil ya entró una vez por el respaldo: al reconectar, sin esperas
+
+/** Prueba la conexión directa y, si tarda o falla, también el respaldo. Gana la primera que abra. */
+function clienteConRespaldo(codigo, h, clave) {
+  let ganador = null;
+  let terminado = false;
+  let respaldo = null;
+  let directa = null;
+  let fallos = 0;
+  const motivos = [];
+  let redes;
+
+  const acabar = () => { terminado = true; clearTimeout(espera); };
+  const avisos = (cual) => ({
+    abierto: () => {
+      if (terminado || ganador) return;
+      ganador = cual;
+      clearTimeout(espera);
+      usarRespaldoYa = cual === 'respaldo';
+      const otra = cual === 'respaldo' ? directa : respaldo;
+      if (otra) otra.cerrar();
+      h.abierto();
+    },
+    datos: (m) => { if (!terminado && ganador === cual) h.datos(m); },
+    cierre: (motivo, r) => {
+      if (terminado || (ganador && ganador !== cual)) return;
+      if (motivo) motivos.push(motivo);
+      if (r) redes = r;
+      fallos++;
+      if (!ganador && fallos < 2) { probarRespaldo(); return; }
+      acabar();
+      h.cierre(motivos.join(' · '), redes);
+    },
+    error: (tipo) => {
+      if (terminado || ganador) return;
+      acabar();
+      if (respaldo) respaldo.cerrar();
+      h.error(tipo);
+    },
+  });
+  const probarRespaldo = () => { if (!respaldo && !terminado && !ganador) respaldo = clienteRespaldo(clave, avisos('respaldo')); };
+  const espera = setTimeout(probarRespaldo, usarRespaldoYa ? 0 : MARGEN_DIRECTA);
+  directa = clientePeer(codigo, avisos('directa'));
+
+  return {
+    enviar: (m) => { if (ganador) (ganador === 'respaldo' ? respaldo : directa).enviar(m); },
+    cerrar: () => { acabar(); directa.cerrar(); if (respaldo) respaldo.cerrar(); },
+  };
 }
 
 /** Direcciones IPv4 públicas (candidatos «srflx») que aparecen en un SDP. */

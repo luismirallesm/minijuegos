@@ -1,8 +1,8 @@
 // Móvil = mando. Solo muestra lo que le manda la tele y le envía las pulsaciones.
 
-import { conectar, modoLocal } from './net.js?v=20261225t';
-import { avatarSVG } from './avatares.js?v=20261225t';
-import { esc } from './util.js?v=20261225t';
+import { conectar, modoLocal } from './net.js?v=20261225u';
+import { avatarSVG } from './avatares.js?v=20261225u';
+import { esc } from './util.js?v=20261225u';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -13,6 +13,8 @@ let miId = almacen.getItem('mj-id');
 if (!miId) { miId = 'j' + Math.random().toString(36).slice(2, 12); almacen.setItem('mj-id', miId); }
 
 let codigo = (params.get('sala') || '').toUpperCase();
+// Clave del respaldo: viene en el QR, detrás de la almohadilla.
+const claveRespaldo = (location.hash.match(/k=([0-9a-f]{32})/) || [])[1];
 let red = null;
 let unido = false; // ya hemos entrado alguna vez en la sala
 let reintento = null;
@@ -91,7 +93,7 @@ function conectarSala() {
         aviso(`No encuentro la sala ${codigo}. Revisa el código de la tele.`);
       } else reconectar();
     },
-  });
+  }, claveRespaldo);
 }
 
 function reconectar(motivo, redes) {
