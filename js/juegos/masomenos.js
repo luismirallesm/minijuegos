@@ -2,9 +2,9 @@
 // Sale una pregunta con respuesta numérica (la altura del Everest, el año en que
 // cayó el Muro…). Cada uno escribe su número en el móvil y gana quien más se acerque.
 
-import { esc, puntosPorPosicion, ordinal } from '../util.js?v=20261220x';
-import { atrilesHTML, atril, barraTele, recoger } from './comun.js?v=20261220x';
-import { DATOS } from './masomenos-datos.js?v=20261220x';
+import { esc, puntosPorPosicion, ordinal, ritmo } from '../util.js?v=20261225a';
+import { atrilesHTML, atril, barraTele, recoger } from './comun.js?v=20261225a';
+import { DATOS } from './masomenos-datos.js?v=20261225a';
 
 const AJUSTES = {
   rondas: 3,
@@ -110,11 +110,12 @@ async function jugarRonda(ctx, ronda, dato, totales) {
   recta.hidden = false;
   // Las fichas se reparten en varias alturas para que no se pisen
   const orden = [...ids].sort((a, b) => respuestas[a] - respuestas[b]);
+  const hueco = jugadores.length > 16 ? 3.5 : 11; // con más de 16 solo se ve el avatar, ocupa menos
   const ultimoEnNivel = [-99, -99, -99, -99];
   orden.forEach((id) => {
     const p = pos(respuestas[id]);
     const j = jugadores.find((x) => x.id === id);
-    let nivel = ultimoEnNivel.findIndex((x) => p.x - x >= 11);
+    let nivel = ultimoEnNivel.findIndex((x) => p.x - x >= hueco);
     if (nivel < 0) nivel = ultimoEnNivel.indexOf(Math.min(...ultimoEnNivel));
     ultimoEnNivel[nivel] = p.x;
     recta.insertAdjacentHTML('beforeend', `
@@ -170,14 +171,14 @@ async function jugarRonda(ctx, ronda, dato, totales) {
       a.querySelector('[data-t]').textContent = '--';
       a.classList.add('sin-pulsar');
     } else {
-      info.textContent = exacto ? '¡Exacto! 🎯' : `${respuestas[r.id] > dato.r ? 'Te pasas' : 'Te quedas corto'}`;
+      info.textContent = exacto ? '¡Exacto! 🎯' : `${respuestas[r.id] > dato.r ? 'Te pasas' : jugadores.length > 16 ? 'Corto' : 'Te quedas corto'}`;
       a.dataset.puesto = r.puesto;
       a.insertAdjacentHTML('afterbegin', `<div class="medalla m${Math.min(r.puesto, 4)}">${ordinal(r.puesto)}<small>+${puntos[r.id]}</small></div>`);
       if (r.puesto === 1) { const g = el.querySelector(`#mm-${CSS.escape(r.id)}`); if (g) g.classList.add('ganador'); }
     }
     a.classList.add('revelado');
     ctx.sonido.revela();
-    await ctx.espera(r.valor == null ? 200 : 450);
+    await ctx.espera(ritmo(r.valor == null ? 200 : 450, res.length, 5000));
   }
 
   ctx.vistaTodos((j) => {

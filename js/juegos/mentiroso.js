@@ -3,14 +3,15 @@
 // pero creíble. Luego se mezclan todas con la verdadera y cada uno intenta encontrar
 // la verdad. Puntos por acertar y por cada jugador que cae en tu mentira.
 
-import { esc } from '../util.js?v=20261220x';
-import { barraTele, recoger, barajar, normalizar, distancia } from './comun.js?v=20261220x';
-import { PREGUNTAS } from './mentiroso-preguntas.js?v=20261220x';
+import { esc, ritmo } from '../util.js?v=20261225a';
+import { barraTele, recoger, barajar, normalizar, distancia } from './comun.js?v=20261225a';
+import { PREGUNTAS } from './mentiroso-preguntas.js?v=20261225a';
 
 const AJUSTES = {
   rondas: 3,
   escribirSegundos: 60,
   votarSegundos: 30,
+  votarExtra: 1.5, // segundos más por cada respuesta a partir de la décima (hay más que leer)
   puntosVerdad: 3, // por encontrar la verdad
   puntosEngaño: 2, // por cada jugador que elige tu mentira
   mentiraDeLaCasa: 5, // con hasta este nº de jugadores se añade una mentira más (0 = nunca)
@@ -131,9 +132,10 @@ async function jugarRonda(ctx, ronda, q, totales) {
     opciones.push({ texto: q.f, autores: [], casa: true });
   }
   opciones.push({ texto: q.r, autores: [], verdad: true });
-  const mezcla = barajar(opciones).map((o, i) => ({ ...o, id: `o${i}`, letra: 'ABCDEFGHIJKL'[i], votos: [] }));
+  const mezcla = barajar(opciones).map((o, i) => ({ ...o, id: `o${i}`, letra: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i], votos: [] }));
 
   // 2) Votación
+  const votarSegundos = AJUSTES.votarSegundos + AJUSTES.votarExtra * Math.max(0, mezcla.length - 10);
   fase.textContent = '¿Cuál es la verdad?';
   zona.innerHTML = `<div class="opciones-tele ${mezcla.length > 6 ? 'muchas' : ''}">${mezcla.map((o, i) => `
     <div class="opcion-tele c${i % 8}" id="op-${o.id}">
@@ -144,11 +146,11 @@ async function jugarRonda(ctx, ronda, q, totales) {
   const votos = {};
   ctx.vistaTodos((j) => {
     const mias = mezcla.filter((o) => !o.autores.includes(j.id));
-    return { tipo: 'opciones', titulo: '¿Cuál es la verdad?', texto: q.p, accion: 'voto', limite: AJUSTES.votarSegundos, opciones: mias.map((o) => ({ id: o.id, c: mezcla.indexOf(o), texto: `${o.letra}. ${o.texto}` })) };
+    return { tipo: 'opciones', titulo: '¿Cuál es la verdad?', texto: q.p, accion: 'voto', limite: votarSegundos, opciones: mias.map((o) => ({ id: o.id, c: mezcla.indexOf(o), texto: `${o.letra}. ${o.texto}` })) };
   });
-  parar = barraTele(el.querySelector('#tiempo'), AJUSTES.votarSegundos);
+  parar = barraTele(el.querySelector('#tiempo'), votarSegundos);
   await recoger(ctx, {
-    segundos: AJUSTES.votarSegundos,
+    segundos: votarSegundos,
     alRecibir: (id, accion, d) => {
       const o = mezcla.find((x) => x.id === d.id);
       if (accion !== 'voto' || !o || o.autores.includes(id)) return false;
@@ -171,13 +173,15 @@ async function jugarRonda(ctx, ronda, q, totales) {
   const sinVotos = mezcla.filter((o) => !o.verdad && !o.votos.length);
   sinVotos.forEach((o) => el.querySelector(`#op-${o.id}`).classList.add('apagada'));
 
+  // Con muchas mentiras votadas se destapan más deprisa (unos 22 s como mucho)
+  const pausa = (ms) => ctx.espera(ritmo(ms, mentirasVotadas.length, ms * 6));
   for (const o of mentirasVotadas) {
     const caja = el.querySelector(`#op-${o.id}`);
     caja.classList.add('foco');
-    await ctx.espera(700);
+    await pausa(700);
     caja.querySelector('.votantes').innerHTML = o.votos.map((id) => `<span class="mini">${ctx.avatarSVG(jugadores.find((p) => p.id === id).avatar)}</span>`).join('');
     ctx.sonido.revela();
-    await ctx.espera(1200);
+    await pausa(1200);
     const gana = AJUSTES.puntosEngaño * o.votos.length;
     caja.querySelector('.sello').innerHTML = o.casa
       ? '<b>MENTIRA</b><small>de la casa 😈</small>'
@@ -185,7 +189,7 @@ async function jugarRonda(ctx, ronda, q, totales) {
     caja.classList.add('mentira');
     o.autores.forEach((id) => { puntos[id] += gana; });
     ctx.sonido.oculta();
-    await ctx.espera(1800);
+    await pausa(1800);
     caja.classList.remove('foco');
     caja.classList.add('apagada');
   }

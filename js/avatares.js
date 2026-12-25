@@ -1,4 +1,4 @@
-// Avatares estándar: 16 personajes propios (bolitas con complementos),
+// Avatares estándar: 20 personajes propios (bolitas con complementos),
 // uno por jugador, asignados al azar sin repetir.
 
 export const AVATARES = [
@@ -18,6 +18,10 @@ export const AVATARES = [
   { color: '#ff9e8a', oscuro: '#d4604a', extra: 'gorra' },
   { color: '#0e8a6e', oscuro: '#075b48', extra: 'gafas' },
   { color: '#55516e', oscuro: '#2e2b42', extra: 'corona' },
+  { color: '#a3203f', oscuro: '#6b0f26', extra: 'parche' },
+  { color: '#f2e2c0', oscuro: '#b3955c', extra: 'pajarita' },
+  { color: '#8fd9ff', oscuro: '#3f93bf', extra: 'orejas' },
+  { color: '#7c8a2a', oscuro: '#4f5a14', extra: 'aureola' },
 ];
 
 const EXTRAS = {
@@ -32,6 +36,10 @@ const EXTRAS = {
   flor: () => `<g transform="translate(70 22)"><circle r="6" cx="0" cy="-8" fill="#fff"/><circle r="6" cx="8" cy="0" fill="#fff"/><circle r="6" cx="0" cy="8" fill="#fff"/><circle r="6" cx="-8" cy="0" fill="#fff"/><circle r="5" fill="#ffc928"/></g>`,
   bigote: () => `<path d="M50 64 Q40 58 30 64 Q36 70 50 66 Q64 70 70 64 Q60 58 50 64 Z" fill="#3a2414"/>`,
   estrella: () => `<path d="M50 2 L55 15 L69 15 L58 23 L62 36 L50 28 L38 36 L42 23 L31 15 L45 15 Z" fill="#ffd84a" stroke="#c8960a" stroke-width="2" stroke-linejoin="round"/>`,
+  parche: () => `<path d="M16 44 L84 34" stroke="#222" stroke-width="4"/><path d="M50 41 L76 41 Q76 63 62 63 Q50 60 50 41 Z" fill="#222"/>`,
+  pajarita: () => `<path d="M50 90 L30 80 L30 100 Z M50 90 L70 80 L70 100 Z" fill="#d33" stroke="#8a1c1c" stroke-width="2.5" stroke-linejoin="round"/><circle cx="50" cy="90" r="5" fill="#8a1c1c"/>`,
+  orejas: (o) => `<path d="M34 30 Q22 4 34 2 Q46 6 44 26 Z" fill="#8fd9ff" stroke="${o}" stroke-width="3"/><path d="M66 30 Q78 4 66 2 Q54 6 56 26 Z" fill="#8fd9ff" stroke="${o}" stroke-width="3"/>`,
+  aureola: () => `<ellipse cx="50" cy="12" rx="22" ry="7" fill="none" stroke="#ffd84a" stroke-width="5"/>`,
   cascos: (o) => `<path d="M14 54 Q14 14 50 14 Q86 14 86 54" fill="none" stroke="#333" stroke-width="6"/><rect x="6" y="46" width="14" height="22" rx="6" fill="#333"/><rect x="80" y="46" width="14" height="22" rx="6" fill="#333"/>`,
 };
 

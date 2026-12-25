@@ -10,6 +10,12 @@ export function segundos(s, decimales = 1) {
   return txt.indexOf(',') < 2 ? '0' + txt : txt;
 }
 
+/**
+ * Pausa (ms) entre pasos de una revelación que va jugador a jugador: con mucha
+ * gente se acelera para que en total no pase de `maximo`.
+ */
+export const ritmo = (ms, pasos, maximo) => Math.min(ms, maximo / Math.max(1, pasos));
+
 export const azar = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 
 /**
