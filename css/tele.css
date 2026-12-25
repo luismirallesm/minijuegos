@@ -19,7 +19,7 @@ body.tele { overflow: hidden; }
 @keyframes girar { to { transform: rotate(360deg); } }
 
 #app { height: 100vh; display: flex; }
-.pantalla { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem 2.5rem; gap: 1.2rem; text-align: center; }
+.pantalla { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem 2.5rem; gap: 1.2rem; text-align: center; }
 .titulo { font-size: 3rem; margin: 0; font-weight: 900; text-shadow: 0 .2rem 0 rgba(0,0,0,.35); }
 .pista { font-size: 1.15rem; opacity: .9; margin: 0; }
 .sub { font-size: 1.4rem; line-height: 1.5; margin: 0; }
@@ -352,7 +352,9 @@ h2 small { opacity: .6; font-weight: 600; }
 .mas-de-8 .marcador .total.pequeno { font-size: 1rem; min-width: 3.2rem; }
 .mas-de-8 .elegir-cuerpo > .tarjeta { min-width: 0; }
 .mas-de-8 .elegir-cuerpo > .tarjeta:first-child { min-width: 34rem; }
-.mas-de-8 .final .tarjeta { min-width: 34rem; }
+.mas-de-8 .final-cuerpo { width: 100%; justify-content: center; }
+.mas-de-8 .podio { flex: none; gap: 1rem; }
+.mas-de-8 .final .tarjeta { min-width: 0; flex: 0 0 30rem; }
 
 .mas-de-8 .atriles { flex-wrap: wrap; gap: .35rem .5rem; }
 .mas-de-8 .atril { flex: 0 0 calc((100% - 3.5rem) / 8); }
@@ -437,7 +439,9 @@ h2 small { opacity: .6; font-weight: 600; }
 .ruleta-premio.malo { color: #c62a2f; }
 .ruleta-detalle { font-size: 1.4rem; font-weight: 700; }
 .ruleta-cuenta { font-size: 1.3rem; }
-.mas-de-8 .ruleta-lado { width: 34rem; }
+.mas-de-8 .ruleta-cuerpo { gap: 2rem; }
+.mas-de-8 .ruleta-zona { width: 27rem; height: 27rem; flex: none; }
+.mas-de-8 .ruleta-lado { width: 30rem; }
 .mas-de-8 .ruleta-candidatos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem .4rem; }
 .mas-de-8 .ruleta-cand { font-size: 1rem; gap: .4rem; padding: .05rem .4rem; }
 .mas-de-8 .ruleta-cand .mini-avatar { width: 1.8rem; height: 1.8rem; }
@@ -446,3 +450,104 @@ h2 small { opacity: .6; font-weight: 600; }
 .boton-ayuda { font: inherit; font-size: .9rem; font-weight: 700; padding: .4rem .9rem; border: .12rem solid currentColor; border-radius: 1rem; background: transparent; color: inherit; cursor: pointer; }
 .ayuda-red { font-size: .9rem; margin: 0; max-width: 16rem; text-align: center; }
 .con-ayuda .qr { width: 12.5rem; height: 12.5rem; }
+
+/* ---------------- Más de 16 jugadores (hasta 20) ---------------- */
+/* host.js pone también .mas-de-16 en <body> con 17 o más: todo en dos filas de 10. */
+.mas-de-16 .esquina { top: .5rem; bottom: auto; right: .6rem; }
+.mas-de-16 .dibuja-cabecera { padding-right: 6rem; font-size: 1.15rem; white-space: nowrap; }
+.mas-de-16 .atriles { gap: .3rem .5rem; padding-bottom: 0; }
+.mas-de-16 .atril { flex: 0 0 calc((100% - 4.6rem) / 10); }
+.mas-de-16 .atril .atril-avatar, .mas-de-16 .atriles.muchos .atril-avatar { width: 2.4rem; height: 2.4rem; margin-bottom: -.3rem; }
+.mas-de-16 .atriles.muchos .atril-nombre { font-size: .8rem; }
+.mas-de-16 .atril .atril-caja { padding: .1rem .2rem; margin-top: .1rem; gap: 0; border-radius: .6rem; box-shadow: 0 .2rem 0 rgba(0,0,0,.3); }
+.mas-de-16 .atriles.muchos .lcd-peq { font-size: 1rem; }
+.mas-de-16 .atriles.muchos .atril.pulsado:not(.revelado) .lcd-peq { font-size: .95rem; }
+.mas-de-16 .atriles.muchos .atril-info { font-size: .72rem; white-space: nowrap; }
+.mas-de-16 .atril::after, .mas-de-16 .subasta .atril::after { font-size: .72rem; margin-top: .1rem; }
+.mas-de-16 .atriles.muchos .medalla { width: 2.1rem; height: 2.1rem; font-size: .8rem; top: -.1rem; left: 0; }
+.mas-de-16 .lcd-grande { font-size: 7.5rem; }
+/* Marcadores */
+.mas-de-16 .marcador-pantalla { padding-left: 1.2rem; padding-right: 1.2rem; }
+.mas-de-16 .marcador-pantalla .elegir-cuerpo { gap: 1rem; }
+.mas-de-16 .marcador-pantalla .tarjeta { padding: 1rem; }
+.mas-de-16 .marcador-pantalla .fila { font-size: .95rem; gap: .25rem; }
+.mas-de-16 .marcador-pantalla .puesto { width: 1.7rem; }
+.mas-de-16 .marcador-pantalla .mini-avatar { width: 1.7rem; height: 1.7rem; }
+.mas-de-16 .marcador-pantalla .total { font-size: 1.1rem; min-width: 1.9rem; }
+.mas-de-16 .marcador-pantalla .total.pequeno { font-size: .9rem; min-width: 0; white-space: nowrap; }
+.mas-de-16 .podio { gap: .6rem; }
+.mas-de-16 .podio-puesto .ficha-avatar { width: 6rem; height: 6rem; }
+.mas-de-16 .podio .ficha-nombre { max-width: 7.4rem; }
+.mas-de-16 .peana { width: 7.4rem; }
+/* Empates en el podio: caben todos, más estrechos */
+.podio.con-empates { flex: 0 1 auto; min-width: 0; gap: .5rem; }
+.con-empates .podio-puesto { flex: 0 1 6rem; min-width: 0; }
+.con-empates .ficha { width: 100%; }
+.con-empates .podio-puesto .ficha-avatar { width: 4.5rem; height: 4.5rem; }
+.podio.con-empates .ficha-nombre { width: 100%; max-width: 100%; font-size: 1.05rem; }
+.con-empates .ficha-puntos { font-size: 1.05rem; }
+.con-empates .peana { width: 100%; }
+/* Fichas de estado (Mentiroso, Mente colmena…) */
+.mas-de-16 .fichas-estado { gap: .1rem .3rem; padding-top: .1rem; }
+.mas-de-16 .ficha-estado { width: 5.8rem; }
+.mas-de-16 .ficha-estado.hecho { transform: none; }
+.mas-de-16 .ficha-estado .fe-avatar { width: 2.2rem; height: 2.2rem; }
+.mas-de-16 .fe-nombre { font-size: .85rem; }
+.mas-de-16 .fe-info { font-size: .72rem; }
+.mas-de-16 .fe-suma { font-size: .9rem; top: 0; left: .2rem; }
+/* Mentiroso: hasta 21 respuestas */
+.mas-de-16 .pregunta-tarjeta { font-size: 1.7rem; padding: .5rem 1.5rem; margin-top: .2rem; }
+.mas-de-16 .opciones-tele.muchas { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 1rem; column-gap: .5rem; }
+.mas-de-16 .opciones-tele.muchas .opcion-tele { font-size: .95rem; line-height: 1.1; min-height: 2.5rem; padding: .2rem .5rem; gap: .4rem; border-radius: .7rem; }
+.mas-de-16 .opciones-tele.muchas .letra { width: 1.4rem; height: 1.4rem; font-size: .8rem; }
+.mas-de-16 .opcion-tele .votantes { left: auto; right: .3rem; bottom: -.45rem; gap: 0; }
+.mas-de-16 .opcion-tele .mini { width: 1.4rem; height: 1.4rem; }
+.mas-de-16 .opcion-tele .sello { top: -.75rem; right: .2rem; padding: 0 .4rem; border-width: .12rem; transform: none; line-height: 1.2; }
+.mas-de-16 .opcion-tele .sello b { font-size: .75rem; }
+.mas-de-16 .opcion-tele .sello small { font-size: .72rem; }
+/* Mente colmena */
+.mas-de-16 .colmena-zona { gap: .5rem; }
+.mas-de-16 .colmena-categoria { font-size: 1.9rem; padding: .3rem 2rem; }
+.mas-de-16 .panal { min-width: 8rem; padding: .4rem 1.4rem .5rem; gap: .1rem; }
+.mas-de-16 .panal-txt { font-size: 1.25rem; }
+.mas-de-16 .panal.top .panal-txt { font-size: 1.5rem; }
+.mas-de-16 .panal-quien .mini { width: 1.8rem; height: 1.8rem; }
+.mas-de-16 .panal-pts { font-size: 1rem; }
+.mas-de-16 .panal-corona { font-size: .85rem; }
+.mas-de-16 .colmena-solos { gap: .25rem .4rem; max-width: 98%; }
+.mas-de-16 .solo { font-size: 1rem; }
+.mas-de-16 .solo .mini { width: 1.6rem; height: 1.6rem; }
+/* Subasta: pujas en tres columnas */
+.mas-de-16 .sb-centro { gap: 1rem; padding: 0 .5rem; }
+.mas-de-16 .sb-lote { width: 15rem; flex: none; padding: 1rem .6rem .6rem; }
+.mas-de-16 .sb-emoji { font-size: 3.6rem; }
+.mas-de-16 .sb-nombre { font-size: 1.3rem; }
+.mas-de-16 .sb-valor { font-size: 1.6rem; }
+.mas-de-16 .sb-pujas { width: 45rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mas-de-16 .sb-puja { font-size: .95rem; }
+.mas-de-16 .sb-puja .mini { width: 1.6rem; height: 1.6rem; }
+/* Más o menos */
+.mas-de-16 .mm-pregunta { font-size: 1.4rem; }
+/* En la recta solo van los avatares (el número de cada uno está en su atril) */
+.mas-de-16 .mm-valor { display: none; }
+.mas-de-16 .mm-chip { padding: .1rem; }
+/* Laberinto */
+.mas-de-16 .laberinto { gap: 1.2rem; }
+.mas-de-16 .lb-jugadores { gap: .2rem .4rem; }
+.mas-de-16 .lb-j { grid-template-columns: 1.7rem minmax(0, 1fr) auto; column-gap: .3rem; padding: .08rem .4rem .08rem .2rem; }
+.mas-de-16 .lb-avatar { width: 1.7rem; height: 1.7rem; }
+.mas-de-16 .lb-nombre { font-size: .9rem; }
+.mas-de-16 .lb-estado { font-size: .75rem; white-space: nowrap; }
+.mas-de-16 .lb-barra { height: .4rem; }
+/* Ruleta */
+.mas-de-16 .ruleta-lado { gap: .4rem; padding: 1rem; }
+.mas-de-16 .ruleta-cand { font-size: .92rem; }
+.mas-de-16 .ruleta-cand .mini-avatar { width: 1.6rem; height: 1.6rem; }
+.mas-de-16 .ruleta-texto { gap: .15rem; min-height: 8.6rem; }
+.mas-de-16 .ruleta-premio { font-size: 2.2rem; }
+.mas-de-16 .ruleta-detalle { font-size: 1.15rem; }
+.mas-de-16 .ruleta-cuenta { font-size: 1.05rem; }
+/* Dibuja y adivina: jugadores en tres columnas */
+.mas-de-16 .dibuja-jugadores { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem .35rem; }
+.mas-de-16 .dj { font-size: .85rem; gap: .25rem; padding: .05rem .35rem .05rem .1rem; }
+.mas-de-16 .dj-avatar { width: 1.5rem; height: 1.5rem; }

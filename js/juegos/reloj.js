@@ -3,7 +3,7 @@
 // segundo 2 y el 3. Cada jugador pulsa en su móvil cuando cree que ha llegado al
 // objetivo. Gana quien más se acerque (por arriba o por abajo).
 
-import { esc, segundos, azar, puntosPorPosicion, ordinal } from '../util.js?v=20261225u';
+import { esc, segundos, azar, puntosPorPosicion, ordinal, ritmo } from '../util.js?v=20261225w';
 
 const AJUSTES = {
   rondas: 3,
@@ -172,7 +172,7 @@ async function jugarRonda(ctx, ronda, objetivo, totales) {
     }
     a.classList.add('revelado');
     ctx.sonido.revela();
-    await ctx.espera(r.valor == null ? 250 : 700);
+    await ctx.espera(ritmo(r.valor == null ? 250 : 700, orden.length, 6000));
   }
   mensaje.textContent = `Objetivo: ${objetivo} segundos`;
 

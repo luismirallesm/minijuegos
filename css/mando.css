@@ -42,7 +42,7 @@ input { font: inherit; font-size: 1.3rem; padding: .7rem .9rem; border-radius: .
 .control.secundario { background: rgba(255,255,255,.2); color: #fff; box-shadow: none; }
 .control:active { transform: translateY(.2rem); box-shadow: none; }
 .control:disabled { opacity: .6; }
-.controles.numeros { display: grid; grid-template-columns: repeat(4, 1fr); }
+.controles.numeros { display: grid; grid-template-columns: repeat(5, 1fr); }
 .controles.numeros::before { grid-column: 1 / -1; }
 .controles.numeros .control { padding: .8rem 0; font-size: 1.4rem; }
 #entrar .controles::before { content: none; }
