@@ -18,7 +18,7 @@ const AJUSTES = {
   // tiempo máximo; si no, con esta probabilidad
   probMoverse: 0.5,
   responderSegundos: 15,
-  // Un estilo por ronda, en este orden. Puedes repetir o quitar estilos.
+  // Un estilo por ronda, en este orden (si hay más rondas, se vuelve a empezar). Puedes repetir o quitar estilos.
   estilos: ['emojis', 'formas', 'busca'],
 };
 
@@ -79,14 +79,16 @@ export default {
   rondas: AJUSTES.estilos.length,
   instrucciones: `Aparecerán un montón de cosas en la tele, a veces <b>moviéndose</b>, y solo durante <b>${AJUSTES.verMin} a ${AJUSTES.verMax} segundos</b> (más tiempo cuantas más haya).
     Después, escribe en tu móvil <b>cuántas había</b>.
-    <br>Gana quien más se acerque. Cada ronda tiene un estilo distinto: ¡decidid cuál os gusta más!`,
+    <br>Gana quien más se acerque. El estilo va cambiando de una ronda a otra: ¡decidid cuál os gusta más!`,
   instruccionesMovil: 'Mira bien la tele: tendrás que decir cuántas cosas había.',
 
   async jugar(ctx) {
     const totales = Object.fromEntries(ctx.jugadores.map((p) => [p.id, 0]));
-    const rondas = AJUSTES.estilos.length;
+    const { rondas } = ctx;
+    // Con pocas rondas no salen todos los estilos: que no sean siempre los mismos
+    const estilos = rondas < AJUSTES.estilos.length ? barajar(AJUSTES.estilos) : AJUSTES.estilos;
     for (let ronda = 1; ronda <= rondas; ronda++) {
-      const estilo = ESTILOS[AJUSTES.estilos[ronda - 1]] || ESTILOS.emojis;
+      const estilo = ESTILOS[estilos[(ronda - 1) % estilos.length]] || ESTILOS.emojis;
       const res = await jugarRonda(ctx, ronda, rondas, estilo, totales);
       res.forEach((r) => { totales[r.id] += r.puntos; });
       ctx.jugadores.forEach((p) => { const a = atril(ctx, p.id); if (a) a.dataset.total = `Total: ${totales[p.id]} pts`; });

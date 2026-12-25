@@ -11,6 +11,7 @@ import { girarRuleta } from './ruleta.js?v=20261225za';
 
 const MAX_JUGADORES = 20;
 const MIN_JUGADORES = 2;
+const MAX_RONDAS = 10;
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 
 const app = document.getElementById('app');
@@ -422,13 +423,42 @@ function irAElegir() {
     if (id === 'fin') return irAFinal();
     if (id === 'ruleta') return irARuleta();
     const g = id === 'azar' ? JUEGOS[Math.floor(Math.random() * JUEGOS.length)] : JUEGOS.find((x) => x.id === id);
-    if (g) jugarMinijuego(g);
+    if (g) elegirRondas(g);
   });
   vistaTodos((j) => ({ tipo: 'mensaje', titulo: `Llevas ${j.puntos} punto${j.puntos === 1 ? '' : 's'}`, texto: lider() === j ? 'Elige el siguiente minijuego:' : 'El líder está eligiendo minijuego…' }));
   repintar();
 }
 
-async function jugarMinijuego(def) {
+/** «1 ronda», «5 lotes»… Hay juegos con un texto fijo, como «Un dibujo por jugador». */
+function textoRondas(def, n) {
+  if (typeof n !== 'number') return n;
+  const [una, varias] = def.unidad || ['ronda', 'rondas'];
+  return `${n} ${n === 1 ? una : varias}`;
+}
+
+/** El líder decide cuántas rondas se juegan; sale marcado lo habitual de cada juego. */
+function elegirRondas(def) {
+  if (typeof def.rondas !== 'number') return jugarMinijuego(def, def.rondas);
+  const varias = (def.unidad || ['ronda', 'rondas'])[1];
+  const pregunta = `¿${varias === 'rondas' ? 'Cuántas' : 'Cuántos'} ${varias}?`;
+  repintarPantalla = () => {
+    app.innerHTML = `
+      <section class="pantalla intro">
+        <div class="intro-icono">${def.icono}</div>
+        <h1 class="titulo">${esc(def.nombre)}</h1>
+        <div class="tarjeta intro-texto">${pregunta}</div>
+        <p class="pista">${lider() ? `${esc(lider().nombre)} lo elige en su móvil.` : 'Falta el líder: otro puede pulsar «Yo soy el líder» en su móvil.'}</p>
+      </section>`;
+  };
+  const lista = [];
+  for (let i = def.minRondas || 1; i <= MAX_RONDAS; i++) lista.push({ id: 'r' + i, texto: String(i), mini: true, principal: i === def.rondas });
+  lista.push({ id: 'volver', texto: 'Elegir otro minijuego', secundario: true });
+  ponerControles(lista, (id) => (id === 'volver' ? irAElegir() : jugarMinijuego(def, Number(id.slice(1)))));
+  vistaTodos((j) => ({ tipo: 'mensaje', titulo: `${def.icono} ${def.nombre}`, texto: lider() === j ? `${pregunta} Lo normal: ${def.rondas}.` : 'El líder está eligiendo cuánto va a durar…' }));
+  repintar();
+}
+
+async function jugarMinijuego(def, rondas) {
   estado.fase = 'juego';
   ponerControles([], null);
 
@@ -439,7 +469,7 @@ async function jugarMinijuego(def) {
         <div class="intro-icono">${def.icono}</div>
         <h1 class="titulo">${esc(def.nombre)}</h1>
         <div class="tarjeta intro-texto">${def.instrucciones}</div>
-        <p class="pista">${typeof def.rondas === 'number' ? `${def.rondas} ronda${def.rondas === 1 ? '' : 's'}` : esc(def.rondas)} · Cuando estéis listos, el líder pulsa <b>¡Empezar!</b></p>
+        <p class="pista">${esc(textoRondas(def, rondas))} · Cuando estéis listos, el líder pulsa <b>¡Empezar!</b></p>
       </section>`;
   };
   repintar();
@@ -453,7 +483,7 @@ async function jugarMinijuego(def) {
   const ctx = {
     el: app.firstElementChild,
     jugadores: participantes,
-    rondas: def.rondas,
+    rondas,
     vista, vistaTodos, esperarLider, espera, sonido, latencia,
     conectado: (id) => !!(jugador(id) && jugador(id).conn),
     avatarSVG,

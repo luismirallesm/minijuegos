@@ -7,7 +7,7 @@ import { esc } from '../util.js?v=20261225za';
 import { barraTele, recoger, barajar, normalizar, distancia } from './comun.js?v=20261225za';
 
 const AJUSTES = {
-  rondas: 3,
+  rondas: 3, // las que salen marcadas; el líder puede elegir otras
   escribirSegundos: 20,
 };
 
@@ -55,11 +55,11 @@ export default {
 
   async jugar(ctx) {
     const totales = Object.fromEntries(ctx.jugadores.map((p) => [p.id, 0]));
-    for (let ronda = 1; ronda <= AJUSTES.rondas; ronda++) {
+    for (let ronda = 1; ronda <= ctx.rondas; ronda++) {
       const puntos = await jugarRonda(ctx, ronda, elegirCategoria(), totales);
       Object.entries(puntos).forEach(([id, p]) => { totales[id] += p; });
       pintarTotales(ctx, totales);
-      await ctx.esperarLider(ronda === AJUSTES.rondas ? 'Ver resultados' : 'Siguiente categoría');
+      await ctx.esperarLider(ronda === ctx.rondas ? 'Ver resultados' : 'Siguiente categoría');
     }
     return totales;
   },
@@ -92,7 +92,7 @@ async function jugarRonda(ctx, ronda, categoria, totales) {
 
   el.innerHTML = `
     <div class="colmena">
-      <div class="reloj-cabecera"><span class="ronda">Ronda ${ronda}/${AJUSTES.rondas}</span><span class="objetivo-peq" id="fase">Escribe una palabra</span></div>
+      <div class="reloj-cabecera"><span class="ronda">Ronda ${ronda}/${ctx.rondas}</span><span class="objetivo-peq" id="fase">Escribe una palabra</span></div>
       <div class="tarjeta colmena-categoria"><span>🐝</span> ${esc(categoria)}</div>
       <div id="tiempo" class="tiempo-tele"></div>
       <div class="colmena-zona" id="zona"><p class="zona-pista">Piensa como la colmena… ¿qué pondrán los demás?</p></div>

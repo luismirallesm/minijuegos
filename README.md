@@ -29,7 +29,10 @@ Consejos:
 | 🎨 Dibuja y adivina | 1 por jugador | Cada jugador dibuja una vez en el móvil (elige entre 2 palabras) y los demás escriben qué es. Se perdonan tildes, mayúsculas y una falta. Cuanto antes aciertas, más puntos; quien dibuja gana 1 por acierto. A la mitad y a 3/4 del tiempo se descubre una letra. |
 | 📏 Más o menos | 3 | Pregunta con respuesta numérica (alturas, años, distancias…). Cada uno escribe un número en 20 s; se ven todos en una recta y gana quien más se acerque (+2 extra si lo clava). Más de 100 preguntas (la mitad de cultura española) en `js/juegos/masomenos-datos.js`. |
 | 🐝 Mente colmena | 3 | Sale una categoría («una fruta»). Cada uno escribe una palabra en 20 s intentando poner lo mismo que los demás. Ganas tantos puntos como personas de tu grupo; si nadie coincide contigo, 0. Se perdonan tildes, mayúsculas, plurales, artículos y una falta. |
-| 🔨 Subasta | 5 lotes | Todos empiezan con 100 monedas y pujan a ciegas (10 s) por 5 lotes que valen puntos. Gana quien más puja (empate: quien pujó antes) y paga lo que pujó. Hay un lote relámpago (5 s), un cofre misterioso (de 0 a 15 puntos) y un gran premio final. Las monedas que sobran no valen nada. Los lotes pasan solos. |
+| 🔨 Subasta | 5 lotes | Todos empiezan con 100 monedas y pujan a ciegas (10 s) por varios lotes que valen puntos. Gana quien más puja (empate: quien pujó antes) y paga lo que pujó. Hay un lote relámpago (5 s), un cofre misterioso (de 0 a 15 puntos) y un gran premio final. Las monedas que sobran no valen nada. Los lotes pasan solos. |
+
+Las rondas de la tabla son las que salen marcadas: al elegir minijuego, el líder decide en su móvil cuántas se juegan
+(de 1 a 10; en Subasta, de 3 a 10 lotes). Dibuja y adivina no pregunta: siempre es un dibujo por jugador.
 
 Con más de 8 y con más de 16 jugadores la tele usa diseños más compactos (`.mas-de-8` y `.mas-de-16` en `css/tele.css`).
 El máximo es `MAX_JUGADORES` en `js/host.js`; tiene que haber al menos tantos avatares en `js/avatares.js`.
@@ -68,7 +71,10 @@ Casillas y probabilidades en `CASILLAS` de `js/ruleta.js`.
    que devuelva `{ idJugador: puntos }`.
 3. Añádelo a la lista en `js/juegos/index.js`.
 
-Lo que ofrece `ctx`: `el` (zona de la tele para pintar), `jugadores`, `vista(id, v)` / `vistaTodos(v)` para decidir
+`rondas` es el número que sale marcado; el que elige el líder llega en `ctx.rondas`. Con `minRondas` y
+`unidad: ['lote', 'lotes']` se cambian el mínimo y el nombre. Si `rondas` es un texto, no se pregunta.
+
+Lo que ofrece `ctx`: `rondas`, `el` (zona de la tele para pintar), `jugadores`, `vista(id, v)` / `vistaTodos(v)` para decidir
 qué ve cada móvil (`{tipo:'mensaje'|'resultado'|'boton'|'numero'|'texto'|'opciones'|'dibujo', ...}`, ver `js/mando.js`), `alAccion = (id, accion, datos, instante) => {}`
 para recibir pulsaciones, `esperarLider(texto)`, `espera(ms)`, `latencia(id)`, `sonido` y `avatarSVG`.
 

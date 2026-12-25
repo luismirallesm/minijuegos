@@ -10,8 +10,10 @@ import { barraTele } from './comun.js?v=20261225za';
 
 const AJUSTES = {
   limite: 30, // segundos por ronda
-  // De fácil a difícil (columnas x filas, en vertical para el móvil)
-  tamanos: [[6, 8], [8, 11], [10, 14]],
+  rondas: 3, // las que salen marcadas; el líder puede elegir otras
+  // De la primera ronda a la última (columnas x filas, en vertical para el móvil)
+  facil: [6, 8],
+  dificil: [10, 14],
 };
 
 // Bits de pasos abiertos de cada celda
@@ -22,23 +24,30 @@ export default {
   id: 'laberinto',
   nombre: 'Laberinto',
   icono: '🌀',
-  rondas: AJUSTES.tamanos.length,
+  rondas: AJUSTES.rondas,
   instrucciones: `Todos tenéis <b>el mismo laberinto</b> en el móvil. Arrastra el dedo desde la <b>entrada</b> hasta la <b>salida ⭐</b>.
     <br>Si chocas con una pared, tu bolita se queda donde estaba: vuelve a ella y sigue.
-    <br>Puntos por <b>orden de llegada</b>. Tienes ${AJUSTES.limite} segundos y cada ronda es más difícil.`,
+    <br>Puntos por <b>orden de llegada</b>. Tienes ${AJUSTES.limite} segundos y cada vez es más difícil.`,
   instruccionesMovil: 'Arrastra el dedo por el laberinto hasta la estrella. Si chocas, vuelve a tu bolita.',
 
   async jugar(ctx) {
     const totales = Object.fromEntries(ctx.jugadores.map((p) => [p.id, 0]));
-    for (let r = 0; r < AJUSTES.tamanos.length; r++) {
-      const res = await jugarRonda(ctx, r + 1, AJUSTES.tamanos[r], totales);
+    for (let r = 0; r < ctx.rondas; r++) {
+      const res = await jugarRonda(ctx, r + 1, dificultad(r, ctx.rondas), totales);
       res.forEach((x) => { totales[x.id] += x.puntos; });
-      const ultima = r === AJUSTES.tamanos.length - 1;
+      const ultima = r === ctx.rondas - 1;
       await ctx.esperarLider(ultima ? 'Ver resultados' : 'Siguiente laberinto');
     }
     return totales;
   },
 };
+
+/** La dificultad sube poco a poco de la primera ronda a la última; con una sola, normal. */
+function dificultad(r, rondas) {
+  const f = rondas > 1 ? r / (rondas - 1) : 0.5; // 0 = fácil, 1 = difícil
+  const entre = (i) => Math.round(AJUSTES.facil[i] + f * (AJUSTES.dificil[i] - AJUSTES.facil[i]));
+  return { ancho: entre(0), alto: entre(1), nivel: f < 1 / 3 ? 'Fácil' : f < 2 / 3 ? 'Normal' : 'Difícil' };
+}
 
 /** Laberinto perfecto (un solo camino) con pasillos largos: backtracking recursivo. */
 function generar(ancho, alto) {
@@ -114,7 +123,7 @@ function pintarLaberinto(g, celdas, ancho, alto, lado, grosor) {
   g.stroke();
 }
 
-async function jugarRonda(ctx, ronda, [ancho, alto], totales) {
+async function jugarRonda(ctx, ronda, { ancho, alto, nivel }, totales) {
   const { el, jugadores } = ctx;
   const celdas = generar(ancho, alto);
   const salida = ancho * alto - 1;
@@ -130,7 +139,7 @@ async function jugarRonda(ctx, ronda, [ancho, alto], totales) {
     <div class="laberinto">
       <div class="lb-caja"><canvas id="lb-tele"></canvas></div>
       <div class="lb-panel">
-        <div class="lb-cabecera"><span>Ronda ${ronda}/${AJUSTES.tamanos.length}</span><span>${['Fácil', 'Normal', 'Difícil'][ronda - 1] || ''}</span></div>
+        <div class="lb-cabecera"><span>Ronda ${ronda}/${ctx.rondas}</span><span>${nivel}</span></div>
         <div class="lb-mensaje" id="lb-mensaje">¡Preparados!</div>
         <div id="tiempo" class="tiempo-tele"></div>
         <div class="lb-jugadores">${jugadores.map((p) => `

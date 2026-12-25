@@ -1,5 +1,5 @@
 // Minijuego: SUBASTA
-// Todos empiezan con 100 monedas. Salen 5 lotes que valen puntos y cada uno puja
+// Todos empiezan con 100 monedas. Salen varios lotes que valen puntos y cada uno puja
 // a ciegas desde el móvil. Gana el lote quien más puja (si hay empate, quien pujó
 // antes) y paga lo que pujó. Las monedas que sobren al final no valen nada.
 // Para que no se haga pesado: pujas cortas, un lote relámpago, un cofre sorpresa
@@ -10,6 +10,7 @@ import { atrilesHTML, atril, barraTele, recoger, barajar } from './comun.js?v=20
 
 const AJUSTES = {
   monedas: 100,
+  lotes: 5, // los que salen marcados; el líder puede elegir otros
   pujarSegundos: 10,
   relampagoSegundos: 5,
   pausaEntreLotes: 3500, // ms con el resultado en pantalla antes del siguiente lote
@@ -23,11 +24,14 @@ const OBJETOS = [
 ];
 const COFRE = [0, 1, 3, 12, 15]; // lo que puede haber dentro del cofre
 
-function prepararLotes() {
+// Con 5 lotes sale uno de cada (y dos normales); con más, se repite la mezcla
+const MEZCLA = ['gordo', 'cofre', 'relampago', 'normal', 'normal'];
+
+function prepararLotes(cuantos) {
   // Todo al azar: el orden de los lotes (el gran premio puede salir el primero),
   // cuántos puntos vale cada uno y lo que hay en el cofre
   const objetos = barajar(OBJETOS);
-  const tipos = barajar(['normal', 'normal', 'cofre', 'relampago', 'gordo']);
+  const tipos = barajar(Array.from({ length: cuantos }, (_, i) => MEZCLA[i % MEZCLA.length]));
   return tipos.map((tipo, i) => {
     const [emoji, nombre] = objetos[i];
     if (tipo === 'cofre') return { tipo, emoji: '🎁', nombre: 'Cofre misterioso', valor: COFRE[Math.floor(Math.random() * COFRE.length)], oculto: true };
@@ -41,8 +45,10 @@ export default {
   id: 'subasta',
   nombre: 'Subasta',
   icono: '🔨',
-  rondas: '5 lotes',
-  instrucciones: `Empezáis con <b>${AJUSTES.monedas} monedas</b>. Salen 5 lotes que valen <b>puntos</b>.
+  rondas: AJUSTES.lotes,
+  minRondas: 3,
+  unidad: ['lote', 'lotes'],
+  instrucciones: `Empezáis con <b>${AJUSTES.monedas} monedas</b>. Salen varios lotes que valen <b>puntos</b>.
     <br>Puja <b>a ciegas</b> desde el móvil: se lo lleva quien más ponga (si empatáis, quien pujó antes) y <b>paga lo que pujó</b>.
     <br>Ojo con el <b>⚡ lote relámpago</b> y el <b>🎁 cofre misterioso</b>… y las monedas que te sobren al final <b>no valen nada</b>.`,
   instruccionesMovil: 'Puja a ciegas. Lo que te sobre al final no vale nada, ¡gástalo bien!',
@@ -51,9 +57,10 @@ export default {
     const { jugadores } = ctx;
     const monedas = Object.fromEntries(jugadores.map((p) => [p.id, AJUSTES.monedas]));
     const puntos = Object.fromEntries(jugadores.map((p) => [p.id, 0]));
-    const lotes = prepararLotes();
+    const lotes = prepararLotes(ctx.rondas);
     for (let i = 0; i < lotes.length; i++) {
       await jugarLote(ctx, i, lotes, monedas, puntos);
+      if (jugadores.every((p) => !monedas[p.id])) break; // nadie puede pujar más
       if (i < lotes.length - 1) await cuentaAtras(ctx);
     }
     await ctx.esperarLider('Ver resultados');
