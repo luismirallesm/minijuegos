@@ -1,8 +1,8 @@
 // Móvil = mando. Solo muestra lo que le manda la tele y le envía las pulsaciones.
 
-import { conectar, modoLocal } from './net.js?v=20261225s';
-import { avatarSVG } from './avatares.js?v=20261225s';
-import { esc } from './util.js?v=20261225s';
+import { conectar, modoLocal } from './net.js?v=20261225t';
+import { avatarSVG } from './avatares.js?v=20261225t';
+import { esc } from './util.js?v=20261225t';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -102,9 +102,9 @@ function reconectar(motivo, redes) {
     mostrar('entrar');
     const enChrome = /Chrome\//.test(navigator.userAgent) && !/SamsungBrowser|Firefox|EdgA|OPR/.test(navigator.userAgent);
     const consejoRed = redes === 'distinta'
-      ? ' Parece que este móvil no está en la misma red que la tele: conéctalo a la misma wifi, apaga la VPN y quita los datos móviles.'
-      : redes === 'misma' ? ' El móvil y la tele comparten internet, pero no se ven entre ellos: comprueba que ninguno está en la wifi de invitados y apaga la VPN.'
-      : ' Comprueba que el móvil está en la misma wifi que la tele y apaga la VPN.';
+      ? ' Parece que este móvil no está en la misma red que la tele: conéctalo a la misma wifi y apaga la VPN.'
+      : redes === 'misma' ? ' El móvil y la tele comparten internet, pero la wifi no deja que se vean: apaga la wifi del móvil y prueba con datos.'
+      : ' Comprueba que el móvil está en la misma wifi que la tele y sin VPN. Si ya lo está, apaga la wifi del móvil y prueba con datos.';
     const consejo = !enChrome ? ''
       : permisoRedLocal === 'denied' ? ' Chrome tiene bloqueado el permiso «Red local»: toca el icono a la izquierda de la dirección, entra en Permisos y ponlo en Permitir. O abre el enlace con otro navegador (Firefox o Samsung Internet).'
       : ' Si sigue sin ir, abre el enlace con otro navegador (Firefox o Samsung Internet).';

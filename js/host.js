@@ -1,12 +1,12 @@
 // Pantalla común (tele / portátil). Es el "cerebro" de la partida:
 // guarda jugadores y puntos, decide qué ve cada móvil y ejecuta los minijuegos.
 
-import { crearAnfitrion, modoLocal } from './net.js?v=20261225s';
-import { avatarSVG, avatarLibre } from './avatares.js?v=20261225s';
-import { activar as activarAudio, sonido } from './sonido.js?v=20261225s';
-import { JUEGOS } from './juegos/index.js?v=20261225s';
-import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20261225s';
-import { girarRuleta } from './ruleta.js?v=20261225s';
+import { crearAnfitrion, modoLocal } from './net.js?v=20261225t';
+import { avatarSVG, avatarLibre } from './avatares.js?v=20261225t';
+import { activar as activarAudio, sonido } from './sonido.js?v=20261225t';
+import { JUEGOS } from './juegos/index.js?v=20261225t';
+import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20261225t';
+import { girarRuleta } from './ruleta.js?v=20261225t';
 
 const MAX_JUGADORES = 16;
 const MIN_JUGADORES = 2;
