@@ -10,7 +10,26 @@
     };
   }
 
+  // Solo avisamos de fallos de nuestros propios archivos. Algunos navegadores (sobre todo de
+  // Smart TV y Android) y las extensiones meten su código en la página, y si ese código falla
+  // («HTMLOUT is not defined») el juego sigue bien: no hay que tapar la pantalla.
+  var BASE = location.href.split(/[?#]/)[0].replace(/[^\/]*$/, '');
+  function esArchivoNuestro(url) {
+    return !!url && url.indexOf(BASE) === 0 && /\.(js|css)$/.test(url.split(/[?#]/)[0]);
+  }
+  // Una promesa se descarta solo si su traza dice de dónde viene y ningún paso es nuestro.
+  function trazaAjena(traza) {
+    var pasos = String(traza || '').match(/[^\s()@]+:\d+:\d+/g);
+    return !!pasos && !pasos.some(function (p) { return esArchivoNuestro(p.replace(/:\d+:\d+$/, '')); });
+  }
+
   var errores = [];
+  var temporizador;
+  function cerrar() {
+    var caja = document.getElementById('aviso-error');
+    if (caja) caja.parentNode.removeChild(caja);
+    errores = [];
+  }
   function mostrar(txt) {
     errores.push(txt);
     var caja = document.getElementById('aviso-error');
@@ -18,18 +37,25 @@
       caja = document.createElement('pre');
       caja.id = 'aviso-error';
       caja.style.cssText = 'position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:9999;margin:0;padding:.8rem 1rem;' +
-        'background:#300;color:#fdd;font:16px/1.3 monospace;white-space:pre-wrap;border-radius:8px;max-height:40vh;overflow:auto';
+        'background:#300;color:#fdd;font:16px/1.3 monospace;white-space:pre-wrap;border-radius:8px;max-height:40vh;overflow:auto;cursor:pointer';
+      caja.addEventListener('click', cerrar);
       (document.body || document.documentElement).appendChild(caja);
     }
-    caja.textContent = 'Error (haz una foto y pásasela a Claude):\n' + errores.slice(-5).join('\n') +
+    caja.textContent = 'Error (haz una foto y pásasela a Claude; toca aquí para cerrar):\n' + errores.slice(-5).join('\n') +
       '\n\nNavegador: ' + navigator.userAgent;
+    // Con el juego ya en marcha en la tele, el aviso se quita solo para no tapar la partida.
+    clearTimeout(temporizador);
+    temporizador = setTimeout(function () { if (window.__teleLista) cerrar(); }, 20000);
   }
   window.addEventListener('error', function (e) {
-    mostrar((e.message || 'Error al cargar ' + ((e.target && e.target.src) || '')) +
+    var recurso = e.target && e.target !== window ? (e.target.src || e.target.href) : '';
+    if (!esArchivoNuestro(recurso || e.filename)) return;
+    mostrar((e.message || 'Error al cargar ' + recurso) +
       (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : ''));
   }, true);
   window.addEventListener('unhandledrejection', function (e) {
     var r = e.reason;
+    if (r && trazaAjena(r.stack)) return;
     mostrar('Promesa: ' + (r && (r.message || r.type) || r));
   });
 

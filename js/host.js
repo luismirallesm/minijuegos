@@ -1,12 +1,13 @@
 // Pantalla común (tele / portátil). Es el "cerebro" de la partida:
 // guarda jugadores y puntos, decide qué ve cada móvil y ejecuta los minijuegos.
 
-import { crearAnfitrion, modoLocal } from './net.js?v=20261225u';
-import { avatarSVG, avatarLibre } from './avatares.js?v=20261225u';
-import { activar as activarAudio, sonido } from './sonido.js?v=20261225u';
-import { JUEGOS } from './juegos/index.js?v=20261225u';
-import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20261225u';
-import { girarRuleta } from './ruleta.js?v=20261225u';
+import { crearAnfitrion, modoLocal } from './net.js?v=20261225w';
+import { hayRespaldo, claveValida, nuevaClave } from './respaldo.js?v=20261225w';
+import { avatarSVG, avatarLibre } from './avatares.js?v=20261225w';
+import { activar as activarAudio, sonido } from './sonido.js?v=20261225w';
+import { JUEGOS } from './juegos/index.js?v=20261225w';
+import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20261225w';
+import { girarRuleta } from './ruleta.js?v=20261225w';
 
 const MAX_JUGADORES = 20;
 const MIN_JUGADORES = 2;
@@ -184,12 +185,19 @@ function fichaJugador(j, extra = '') {
   </div>`;
 }
 
+// Clave para cifrar la conexión de respaldo (ver respaldo.js). Se conserva al recargar, como el código.
+let claveRespaldo = '';
+if (hayRespaldo && !modoLocal) {
+  claveRespaldo = sessionStorage.getItem('mj-clave');
+  if (!claveValida(claveRespaldo)) { claveRespaldo = nuevaClave(); sessionStorage.setItem('mj-clave', claveRespaldo); }
+}
+
 function urlMando() {
   const base = location.href.replace(/[^/]*([?#].*)?$/, '');
   // «v» hace que el móvil no use un mando.html viejo de la caché (cambia con cada versión).
   const guion = document.querySelector('script[src*="host.js"]');
   const v = ((guion && guion.getAttribute('src') || '').match(/[?&]v=(\w+)/) || [])[1];
-  return `${base}mando.html?sala=${estado.codigo}${modoLocal ? '&local=1' : ''}${v ? '&v=' + v : ''}`;
+  return `${base}mando.html?sala=${estado.codigo}${modoLocal ? '&local=1' : ''}${v ? '&v=' + v : ''}${claveRespaldo ? '#k=' + claveRespaldo : ''}`;
 }
 
 function qrSVG(texto) {
@@ -198,6 +206,39 @@ function qrSVG(texto) {
   qr.make();
   return qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
 }
+
+// Con un portátil de anfitrión, el navegador esconde su IP local tras un nombre «.local», y en
+// algunas redes los móviles no pueden resolverlo. Chrome y Edge dejan de esconderla si la página
+// tiene permiso de micrófono: lo pedimos solo si alguien pulsa el botón, y lo soltamos al momento.
+// Las teles antiguas no esconden la IP, así que ahí no hace falta.
+const puedeAyudarRed = !modoLocal && /Chrome\//.test(navigator.userAgent)
+  && !/Tizen|Web0S|SMART-TV|SmartTV|Android/i.test(navigator.userAgent)
+  && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+let ayudaRed = ''; // '' | 'pidiendo' | 'lista' | 'no'
+
+function ayudaRedHTML() {
+  if (!puedeAyudarRed) return '';
+  if (ayudaRed === 'lista') return '<p class="ayuda-red">Listo: pulsad otra vez ¡Unirme! en el móvil.</p>';
+  if (ayudaRed === 'pidiendo') return '<p class="ayuda-red">Pulsa «Permitir» en el aviso del navegador. No se graba nada.</p>';
+  return `${ayudaRed === 'no' ? '<p class="ayuda-red">Sin ese permiso (o sin micrófono) no puedo ayudar a los móviles a conectar.</p>' : ''}
+    <button id="ayuda-red" class="boton-ayuda" type="button">¿Un móvil no conecta?</button>`;
+}
+
+async function ayudarRed() {
+  ayudaRed = 'pidiendo';
+  repintar();
+  try {
+    const flujo = await navigator.mediaDevices.getUserMedia({ audio: true });
+    flujo.getTracks().forEach((t) => t.stop());
+    ayudaRed = 'lista';
+  } catch (e) {
+    // Lo que cuenta es el permiso, aunque luego no haya podido abrir el micrófono.
+    const p = await navigator.permissions.query({ name: 'microphone' }).catch(() => null);
+    ayudaRed = p && p.state === 'granted' ? 'lista' : 'no';
+  }
+  if (estado.fase === 'sala') repintar();
+}
+app.addEventListener('click', (e) => { if (e.target.id === 'ayuda-red') ayudarRed(); });
 
 function pintarSala() {
   const n = estado.jugadores.length;
@@ -215,11 +256,12 @@ function pintarSala() {
     <section class="pantalla sala">
       <h1 class="logo">Fiesta de <span>Minijuegos</span></h1>
       <div class="sala-cuerpo">
-        <div class="tarjeta qr-caja">
+        <div class="tarjeta qr-caja ${puedeAyudarRed ? 'con-ayuda' : ''}">
           <div class="qr">${qrSVG(urlMando())}</div>
           <p class="qr-texto">Escanea con el móvil para unirte</p>
           <p class="codigo">Código: <b>${estado.codigo}</b></p>
-          <p class="url-pequena">${esc(urlMando().replace(/^https?:\/\//, ''))}</p>
+          <p class="url-pequena">${esc(urlMando().replace(/^https?:\/\/|#.*$/g, ''))}</p>
+          ${ayudaRedHTML()}
         </div>
         <div class="tarjeta sala-jugadores">
           <h2>Jugadores <small>${n}${estado.objetivo ? '/' + estado.objetivo : ''}</small></h2>
@@ -473,7 +515,7 @@ async function abrirSala() {
       await crearAnfitrion(codigo, {
         conexion: alConectar, datos: alDatos, cierre: alCerrar,
         error: (t) => { esquina.dataset.error = t; },
-      });
+      }, claveRespaldo);
       estado.codigo = codigo;
       sessionStorage.setItem('mj-sala', codigo);
       return;

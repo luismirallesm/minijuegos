@@ -1,6 +1,6 @@
 // Piezas que comparten varios minijuegos.
 
-import { esc } from '../util.js?v=20261225u';
+import { esc } from '../util.js?v=20261225w';
 
 export function barajar(lista) {
   const a = [...lista];
