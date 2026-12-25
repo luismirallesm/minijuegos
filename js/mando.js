@@ -1,8 +1,8 @@
 // Móvil = mando. Solo muestra lo que le manda la tele y le envía las pulsaciones.
 
-import { conectar, modoLocal } from './net.js?v=20261225za';
-import { avatarSVG } from './avatares.js?v=20261225za';
-import { esc } from './util.js?v=20261225za';
+import { conectar, modoLocal } from './net.js?v=20261225zb';
+import { avatarSVG, avatarValido, avatarAlAzar, OPCIONES } from './avatares.js?v=20261225zb';
+import { esc } from './util.js?v=20261225zb';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -83,7 +83,7 @@ function conectarSala() {
   else document.body.classList.add('reconectando');
 
   red = conectar(codigo, {
-    abierto: () => red.enviar({ t: 'hola', id: miId, nombre: localStorage.getItem('mj-nombre') }),
+    abierto: () => red.enviar({ t: 'hola', id: miId, nombre: localStorage.getItem('mj-nombre'), avatar: avatarGuardado() }),
     datos: recibir,
     cierre: (motivo, redes) => reconectar(motivo, redes),
     error: (tipo) => {
@@ -162,7 +162,7 @@ function recibir(m) {
   if (m.t === 'bienvenida') {
     unido = true;
     document.body.classList.remove('reconectando');
-    $('#yo-avatar').innerHTML = avatarSVG(m.yo.avatar);
+    ponerAvatar(m.yo.avatar);
     $('#yo-nombre').textContent = m.yo.nombre;
     document.title = `${m.yo.nombre} · Mando`;
     mostrar('juego');
@@ -171,8 +171,55 @@ function recibir(m) {
   if (m.t === 'vista') {
     pintarVista(m.vista || {});
     pintarControles(m.lider, m.controles || []);
+    $('#cambiar-avatar').hidden = !m.avatar;
+    if (!m.avatar) $('#editor').hidden = true; // empieza el juego: se queda lo último elegido
   }
 }
+
+// ---------------------------------------------------------------------------
+// Editor de avatar: cada toque se guarda y se ve al momento en la tele
+// ---------------------------------------------------------------------------
+
+let miAvatar = null;
+let parte = 'color';
+
+/** El que eligió este móvil la última vez, o null si nunca lo ha cambiado. */
+function avatarGuardado() {
+  try { return avatarValido(JSON.parse(almacen.getItem('mj-avatar'))); } catch (e) { return null; }
+}
+
+function ponerAvatar(a) {
+  miAvatar = a;
+  $('#yo-avatar').innerHTML = avatarSVG(a);
+  if (!$('#editor').hidden) pintarEditor();
+}
+
+function elegirAvatar(a) {
+  almacen.setItem('mj-avatar', JSON.stringify(a));
+  red.enviar({ t: 'avatar', avatar: a });
+  ponerAvatar(a);
+}
+
+function pintarEditor() {
+  $('#ed-muestra').innerHTML = avatarSVG(miAvatar);
+  document.querySelectorAll('.ed-pestanas button').forEach((b) => b.classList.toggle('activa', b.dataset.parte === parte));
+  $('#ed-opciones').innerHTML = OPCIONES[parte].map((o) => `<button type="button" class="${miAvatar[parte] === o ? 'activa' : ''}" data-o="${o}">${avatarSVG({ ...miAvatar, [parte]: o })}</button>`).join('');
+}
+
+const abrirEditor = () => { if ($('#cambiar-avatar').hidden) return; $('#editor').hidden = false; pintarEditor(); };
+$('#cambiar-avatar').addEventListener('click', abrirEditor);
+$('#yo-avatar').addEventListener('click', abrirEditor);
+$('#ed-listo').addEventListener('click', () => { $('#editor').hidden = true; });
+$('#ed-azar').addEventListener('click', () => elegirAvatar(avatarAlAzar()));
+document.querySelectorAll('.ed-pestanas button').forEach((b) => b.addEventListener('click', () => {
+  parte = b.dataset.parte;
+  pintarEditor();
+  $('#ed-opciones').scrollTop = 0;
+}));
+$('#ed-opciones').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b) elegirAvatar({ ...miAvatar, [parte]: b.dataset.o });
+});
 
 let ultimaVista = '';
 let vistaActual = {};

@@ -4,9 +4,9 @@
 // el último punto bueno y sigues desde ahí. La tele enseña en directo por dónde va
 // cada uno. Puntos por orden de llegada; quien no llega, 0.
 
-import { esc, segundos, puntosPorPosicion, ordinal } from '../util.js?v=20261225za';
-import { AVATARES } from '../avatares.js?v=20261225za';
-import { barraTele } from './comun.js?v=20261225za';
+import { coloresDistintos } from '../avatares.js?v=20261225zb';
+import { esc, segundos, puntosPorPosicion, ordinal } from '../util.js?v=20261225zb';
+import { barraTele } from './comun.js?v=20261225zb';
 
 const AJUSTES = {
   limite: 30, // segundos por ronda
@@ -124,7 +124,8 @@ async function jugarRonda(ctx, ronda, [ancho, alto], totales) {
   const pos = Object.fromEntries(jugadores.map((p) => [p.id, 0]));
   const rastro = Object.fromEntries(jugadores.map((p) => [p.id, [0]]));
   const llegada = {}; // id -> segundos
-  const color = (p) => AVATARES[p.avatar % AVATARES.length];
+  const colores = coloresDistintos(jugadores);
+  const color = (p) => colores[p.id];
 
   el.innerHTML = `
     <div class="laberinto">
@@ -198,7 +199,7 @@ async function jugarRonda(ctx, ronda, [ancho, alto], totales) {
   mensaje.textContent = '¡YA!';
   ctx.sonido.ya();
   const vistaBase = { tipo: 'laberinto', id: `lb-${ronda}-${Math.random().toString(36).slice(2, 7)}`, ancho, alto, celdas: codigo, accion: 'pasos' };
-  ctx.vistaTodos((j) => ({ ...vistaBase, color: AVATARES[j.avatar % AVATARES.length].color, limite: AJUSTES.limite }));
+  ctx.vistaTodos((j) => ({ ...vistaBase, color: colores[j.id].color, limite: AJUSTES.limite }));
   const pararBarra = barraTele(el.querySelector('#tiempo'), AJUSTES.limite);
   const t0 = performance.now();
 
@@ -229,7 +230,7 @@ async function jugarRonda(ctx, ronda, [ancho, alto], totales) {
       }
       const f = fila(id);
       f.querySelector('i').style.width = `${Math.round((1 - dist[pos[id]] / total) * 100)}%`;
-      ctx.vista(id, { ...vistaBase, color: AVATARES[jugadores.find((p) => p.id === id).avatar % AVATARES.length].color, limite: Math.max(1, AJUSTES.limite - (performance.now() - t0) / 1000), desde: pos[id] });
+      ctx.vista(id, { ...vistaBase, color: colores[id].color, limite: Math.max(1, AJUSTES.limite - (performance.now() - t0) / 1000), desde: pos[id] });
       if (pos[id] === salida) {
         const t = Math.max(0, (recibido - ctx.latencia(id) - t0) / 1000);
         llegada[id] = t;
