@@ -441,3 +441,8 @@ h2 small { opacity: .6; font-weight: 600; }
 .mas-de-8 .ruleta-candidatos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem .4rem; }
 .mas-de-8 .ruleta-cand { font-size: 1rem; gap: .4rem; padding: .05rem .4rem; }
 .mas-de-8 .ruleta-cand .mini-avatar { width: 1.8rem; height: 1.8rem; }
+
+/* Botón de la sala para cuando un móvil no conecta (solo con portátil) */
+.boton-ayuda { font: inherit; font-size: .9rem; font-weight: 700; padding: .4rem .9rem; border: .12rem solid currentColor; border-radius: 1rem; background: transparent; color: inherit; cursor: pointer; }
+.ayuda-red { font-size: .9rem; margin: 0; max-width: 16rem; text-align: center; }
+.con-ayuda .qr { width: 12.5rem; height: 12.5rem; }

@@ -1,8 +1,8 @@
 // Móvil = mando. Solo muestra lo que le manda la tele y le envía las pulsaciones.
 
-import { conectar, modoLocal } from './net.js?v=20261220x';
-import { avatarSVG } from './avatares.js?v=20261220x';
-import { esc } from './util.js?v=20261220x';
+import { conectar, modoLocal } from './net.js?v=20261225u';
+import { avatarSVG } from './avatares.js?v=20261225u';
+import { esc } from './util.js?v=20261225u';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -13,9 +13,12 @@ let miId = almacen.getItem('mj-id');
 if (!miId) { miId = 'j' + Math.random().toString(36).slice(2, 12); almacen.setItem('mj-id', miId); }
 
 let codigo = (params.get('sala') || '').toUpperCase();
+// Clave del respaldo: viene en el QR, detrás de la almohadilla.
+const claveRespaldo = (location.hash.match(/k=([0-9a-f]{32})/) || [])[1];
 let red = null;
 let unido = false; // ya hemos entrado alguna vez en la sala
 let reintento = null;
+let intentos = 0; // intentos fallidos desde que se pulsó ¡Unirme!
 let pulsado = false;
 
 // ---------------------------------------------------------------------------
@@ -37,6 +40,7 @@ $('#form-entrar').addEventListener('submit', (e) => {
   aviso('');
   pedirPantallaEncendida();
   pedirPermisoRedLocal();
+  intentos = 0;
   conectarSala();
 });
 
@@ -74,14 +78,14 @@ function mostrar(id) {
 function conectarSala() {
   clearTimeout(reintento);
   if (red) red.cerrar();
-  $('#estado-texto').textContent = unido ? 'Reconectando…' : 'Conectando con la tele…';
+  $('#estado-texto').textContent = unido ? 'Reconectando…' : intentos ? 'Está tardando. Lo intento otra vez…' : 'Conectando con la tele…';
   if (!unido) mostrar('cargando');
   else document.body.classList.add('reconectando');
 
   red = conectar(codigo, {
     abierto: () => red.enviar({ t: 'hola', id: miId, nombre: localStorage.getItem('mj-nombre') }),
     datos: recibir,
-    cierre: (motivo) => reconectar(motivo),
+    cierre: (motivo, redes) => reconectar(motivo, redes),
     error: (tipo) => {
       if (tipo === 'no-existe' && !unido) {
         mostrar('entrar');
@@ -89,17 +93,24 @@ function conectarSala() {
         aviso(`No encuentro la sala ${codigo}. Revisa el código de la tele.`);
       } else reconectar();
     },
-  });
+  }, claveRespaldo);
 }
 
-function reconectar(motivo) {
+function reconectar(motivo, redes) {
   if (!unido) {
+    // Puede ser un corte pasajero: probamos una segunda vez, sola, antes de avisar.
+    intentos++;
+    if (intentos < 2) { clearTimeout(reintento); reintento = setTimeout(conectarSala, 500); return; }
     mostrar('entrar');
     const enChrome = /Chrome\//.test(navigator.userAgent) && !/SamsungBrowser|Firefox|EdgA|OPR/.test(navigator.userAgent);
+    const consejoRed = redes === 'distinta'
+      ? ' Parece que este móvil no está en la misma red que la tele: conéctalo a la misma wifi y apaga la VPN.'
+      : redes === 'misma' ? ' El móvil y la tele comparten internet, pero la wifi no deja que se vean: apaga la wifi del móvil y prueba con datos.'
+      : ' Comprueba que el móvil está en la misma wifi que la tele y sin VPN. Si ya lo está, apaga la wifi del móvil y prueba con datos.';
     const consejo = !enChrome ? ''
       : permisoRedLocal === 'denied' ? ' Chrome tiene bloqueado el permiso «Red local»: toca el icono a la izquierda de la dirección, entra en Permisos y ponlo en Permitir. O abre el enlace con otro navegador (Firefox o Samsung Internet).'
       : ' Si sigue sin ir, abre el enlace con otro navegador (Firefox o Samsung Internet).';
-    aviso('No se pudo conectar con la tele. Vuelve a intentarlo.' + consejo + (motivo ? ` (${motivo} · red local: ${permisoRedLocal}; ${navigator.userAgent.replace(/^Mozilla\/5.0 /, '')})` : ''));
+    aviso('No se pudo conectar con la tele.' + consejoRed + consejo + (motivo ? ` (${motivo} · red ${redes} · red local: ${permisoRedLocal}; ${navigator.userAgent.replace(/^Mozilla\/5.0 /, '')})` : ''));
     return;
   }
   document.body.classList.add('reconectando');
