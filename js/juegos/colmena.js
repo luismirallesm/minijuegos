@@ -3,8 +3,8 @@
 // UNA palabra intentando pensar como los demás. Ganas tantos puntos como personas
 // hayan escrito lo mismo que tú (tú incluido). Si nadie coincide contigo, 0.
 
-import { esc } from '../util.js?v=20261225w';
-import { barraTele, recoger, barajar, normalizar, distancia } from './comun.js?v=20261225w';
+import { esc } from '../util.js?v=20261225z';
+import { barraTele, recoger, barajar, normalizar, distancia } from './comun.js?v=20261225z';
 
 const AJUSTES = {
   rondas: 3,
@@ -116,7 +116,7 @@ async function jugarRonda(ctx, ronda, categoria, totales) {
       respuestas[id] = texto;
       ctx.sonido.pulsa();
       ficha(ctx, id).classList.add('hecho');
-      ctx.vista(id, { tipo: 'mensaje', titulo: 'Enviado', grande: '🐝', texto: `«${texto}». Espera a los demás…` });
+      ctx.vista(id, { tipo: 'mensaje', titulo: 'Enviado', grande: '🐝', texto: 'Espera a los demás…' });
       return true;
     },
   });

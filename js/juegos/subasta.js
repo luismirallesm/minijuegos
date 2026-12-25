@@ -5,8 +5,8 @@
 // Para que no se haga pesado: pujas cortas, un lote relámpago, un cofre sorpresa
 // y los lotes pasan solos.
 
-import { esc, azar } from '../util.js?v=20261225w';
-import { atrilesHTML, atril, barraTele, recoger, barajar } from './comun.js?v=20261225w';
+import { esc, azar } from '../util.js?v=20261225z';
+import { atrilesHTML, atril, barraTele, recoger, barajar } from './comun.js?v=20261225z';
 
 const AJUSTES = {
   monedas: 100,
@@ -136,7 +136,7 @@ async function jugarLote(ctx, i, lotes, monedas, puntos) {
       const a = atril(ctx, id);
       a.classList.add('pulsado');
       a.querySelector('[data-info]').textContent = '✓ Pujado';
-      ctx.vista(id, { tipo: 'mensaje', titulo: v ? `Has pujado ${v}` : 'Has pasado', grande: v ? '🔨' : '🙅', texto: 'Espera a los demás…' });
+      ctx.vista(id, { tipo: 'mensaje', titulo: 'Puja enviada', grande: '🔨', texto: 'Espera a los demás…' });
       return true;
     },
   });

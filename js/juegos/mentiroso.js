@@ -3,9 +3,9 @@
 // pero creíble. Luego se mezclan todas con la verdadera y cada uno intenta encontrar
 // la verdad. Puntos por acertar y por cada jugador que cae en tu mentira.
 
-import { esc, ritmo } from '../util.js?v=20261225w';
-import { barraTele, recoger, barajar, normalizar, distancia } from './comun.js?v=20261225w';
-import { PREGUNTAS } from './mentiroso-preguntas.js?v=20261225w';
+import { esc, ritmo } from '../util.js?v=20261225z';
+import { barraTele, recoger, barajar, normalizar, distancia } from './comun.js?v=20261225z';
+import { PREGUNTAS } from './mentiroso-preguntas.js?v=20261225z';
 
 const AJUSTES = {
   rondas: 3,
@@ -114,7 +114,7 @@ async function jugarRonda(ctx, ronda, q, totales) {
       ctx.sonido.pulsa();
       const f = ficha(ctx, id);
       f.classList.add('hecho');
-      ctx.vista(id, { tipo: 'mensaje', titulo: 'Mentira enviada', grande: '🤥', texto: `«${texto}». Espera a los demás…` });
+      ctx.vista(id, { tipo: 'mensaje', titulo: 'Mentira enviada', grande: '🤥', texto: 'Espera a los demás…' });
       return true;
     },
   });
@@ -158,7 +158,7 @@ async function jugarRonda(ctx, ronda, q, totales) {
       o.votos.push(id);
       ctx.sonido.pulsa();
       ficha(ctx, id).classList.add('hecho');
-      ctx.vista(id, { tipo: 'mensaje', titulo: 'Voto enviado', grande: o.letra, texto: 'Espera a los demás…' });
+      ctx.vista(id, { tipo: 'mensaje', titulo: 'Voto enviado', grande: '🗳️', texto: 'Espera a los demás…' });
       return true;
     },
   });

@@ -5,8 +5,8 @@
 // Estamos probando varios estilos de objetos: cada ronda usa uno distinto (lista
 // ESTILOS). Cuando elijamos los que más gustan, basta con dejar esos en la lista.
 
-import { esc, azar, puntosPorPosicion, ordinal, ritmo } from '../util.js?v=20261225w';
-import { atrilesHTML, atril, barraTele, recoger, barajar } from './comun.js?v=20261225w';
+import { esc, azar, puntosPorPosicion, ordinal, ritmo } from '../util.js?v=20261225z';
+import { atrilesHTML, atril, barraTele, recoger, barajar } from './comun.js?v=20261225z';
 
 const AJUSTES = {
   // Cuánto tiempo se ven los objetos: base + un poco por cada objeto, entre min y max
@@ -193,12 +193,12 @@ async function jugarRonda(ctx, ronda, rondas, estilo, totales) {
       const a = atril(ctx, id);
       a.classList.add('pulsado');
       a.querySelector('[data-t]').textContent = '¡LISTO!';
-      ctx.vista(id, { tipo: 'mensaje', titulo: `Has dicho ${v}`, texto: 'Espera a que respondan los demás…' });
+      ctx.vista(id, { tipo: 'mensaje', titulo: 'Respuesta enviada', grande: '✅', texto: 'Espera a que respondan los demás…' });
       return true;
     },
   });
   pararBarra();
-  ctx.vistaTodos((j) => (j.id in respuestas ? j.vista : { tipo: 'mensaje', titulo: '¡Tiempo!', texto: 'No has respondido a tiempo.' }));
+  ctx.vistaTodos((j) => (j.id in respuestas ? { tipo: 'mensaje', titulo: `Has dicho ${respuestas[j.id]}`, grande: '👀', texto: '¡Mira la tele!' } : { tipo: 'mensaje', titulo: '¡Tiempo!', texto: 'No has respondido a tiempo.' }));
 
   // Revelación: se destapan y se cuentan uno a uno
   msg.textContent = 'Vamos a contarlos…';

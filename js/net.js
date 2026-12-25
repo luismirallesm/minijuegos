@@ -5,7 +5,7 @@
 // Con ?local=1 en la URL usa BroadcastChannel, que solo funciona entre pestañas
 // del mismo navegador: sirve para probar en el ordenador sin móviles.
 
-import { anfitrionRespaldo, clienteRespaldo, hayRespaldo, claveValida } from './respaldo.js?v=20261225w';
+import { anfitrionRespaldo, clienteRespaldo, hayRespaldo, claveValida } from './respaldo.js?v=20261225z';
 
 const PREFIJO = 'mjfiesta-v1-';
 
@@ -114,7 +114,7 @@ export function conectar(codigo, h, clave) {
 }
 
 const MARGEN_DIRECTA = 5000; // ventaja que damos a la conexión directa antes de probar el respaldo
-let usarRespaldoYa = false; // este móvil ya entró una vez por el respaldo: al reconectar, sin esperas
+let margen = MARGEN_DIRECTA; // al reconectar esperamos menos: nada si la última vez entró por el respaldo
 
 /** Prueba la conexión directa y, si tarda o falla, también el respaldo. Gana la primera que abra. */
 function clienteConRespaldo(codigo, h, clave) {
@@ -132,7 +132,7 @@ function clienteConRespaldo(codigo, h, clave) {
       if (terminado || ganador) return;
       ganador = cual;
       clearTimeout(espera);
-      usarRespaldoYa = cual === 'respaldo';
+      margen = cual === 'respaldo' ? 0 : 1500;
       const otra = cual === 'respaldo' ? directa : respaldo;
       if (otra) otra.cerrar();
       h.abierto();
@@ -155,7 +155,7 @@ function clienteConRespaldo(codigo, h, clave) {
     },
   });
   const probarRespaldo = () => { if (!respaldo && !terminado && !ganador) respaldo = clienteRespaldo(clave, avisos('respaldo')); };
-  const espera = setTimeout(probarRespaldo, usarRespaldoYa ? 0 : MARGEN_DIRECTA);
+  const espera = setTimeout(probarRespaldo, margen);
   directa = clientePeer(codigo, avisos('directa'));
 
   return {
