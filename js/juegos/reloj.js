@@ -3,7 +3,7 @@
 // segundo 2 y el 3. Cada jugador pulsa en su móvil cuando cree que ha llegado al
 // objetivo. Gana quien más se acerque (por arriba o por abajo).
 
-import { esc, segundos, azar, puntosPorPosicion, ordinal, ritmo } from '../util.js?v=20261225a';
+import { esc, segundos, azar, puntosPorPosicion, ordinal, ritmo } from '../util.js?v=20261225u';
 
 const AJUSTES = {
   rondas: 3,
