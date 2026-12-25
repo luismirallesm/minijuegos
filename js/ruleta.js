@@ -3,7 +3,7 @@
 // general. Lo malo sale más que lo bueno: cada casilla ocupa en la rueda lo que
 // pesa su probabilidad, así se ve de un vistazo lo difícil que es el x3.
 
-import { esc, espera } from './util.js?v=20261225w';
+import { esc, espera } from './util.js?v=20261225y';
 
 export const AJUSTES = {
   segundosParaGirar: 10, // si no gira en este tiempo, gira sola

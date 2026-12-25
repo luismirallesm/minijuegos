@@ -5,8 +5,8 @@
 // Para que no se haga pesado: pujas cortas, un lote relámpago, un cofre sorpresa
 // y los lotes pasan solos.
 
-import { esc, azar } from '../util.js?v=20261225w';
-import { atrilesHTML, atril, barraTele, recoger, barajar } from './comun.js?v=20261225w';
+import { esc, azar } from '../util.js?v=20261225y';
+import { atrilesHTML, atril, barraTele, recoger, barajar } from './comun.js?v=20261225y';
 
 const AJUSTES = {
   monedas: 100,

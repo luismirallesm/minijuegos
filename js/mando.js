@@ -1,8 +1,8 @@
 // Móvil = mando. Solo muestra lo que le manda la tele y le envía las pulsaciones.
 
-import { conectar, modoLocal } from './net.js?v=20261225w';
-import { avatarSVG } from './avatares.js?v=20261225w';
-import { esc } from './util.js?v=20261225w';
+import { conectar, modoLocal } from './net.js?v=20261225y';
+import { avatarSVG } from './avatares.js?v=20261225y';
+import { esc } from './util.js?v=20261225y';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -118,6 +118,19 @@ function reconectar(motivo, redes) {
   reintento = setTimeout(conectarSala, 2000);
 }
 
+// La tele manda algo cada 2 s. Si deja de llegar (p. ej. el móvil pasa de wifi a datos), el
+// navegador puede tardar minutos en dar la conexión por perdida: no esperamos y reconectamos.
+const SIN_NOTICIAS = 8000;
+let ultimoMensaje = 0;
+let ultimaRevision = Date.now();
+setInterval(() => {
+  const ahora = Date.now();
+  // Si el móvil ha estado dormido, damos tiempo a que lleguen mensajes antes de decidir.
+  if (ahora - ultimaRevision > 3000) ultimoMensaje = ahora;
+  ultimaRevision = ahora;
+  if (unido && !document.body.classList.contains('reconectando') && ahora - ultimoMensaje > SIN_NOTICIAS) conectarSala();
+}, 1000);
+
 // Al volver a la pestaña (p. ej. tras bloquear el móvil) comprobamos la conexión
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
@@ -136,6 +149,7 @@ async function pedirPantallaEncendida() {
 // ---------------------------------------------------------------------------
 
 function recibir(m) {
+  ultimoMensaje = Date.now();
   if (!m || typeof m !== 'object') return;
   if (m.t === 'ping') return red.enviar({ t: 'pong', ts: m.ts });
   if (m.t === 'rechazo') {

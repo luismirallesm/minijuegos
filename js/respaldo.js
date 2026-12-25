@@ -8,10 +8,14 @@
 //
 // El cliente MQTT es lo mínimo que hace falta (versión 3.1.1, QoS 0, un solo canal).
 
-const SERVIDORES = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+const SERVIDORES = [
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker.hivemq.com:8884/mqtt',
+  'wss://mqtt.eclipseprojects.io/mqtt', // puerto 443: pasa por redes que bloquean los otros
+];
 const LATIDO = 4000; // cada cuánto dice el móvil que sigue ahí
 const SILENCIO = 15000; // sin noticias durante este tiempo = conexión perdida
-const ESPERA_SERVIDOR = 5000; // lo que esperamos a cada servidor antes de probar el siguiente
+const ESPERA_SERVIDOR = 4000; // lo que esperamos a cada servidor antes de probar el siguiente
 
 export const hayRespaldo = !!(window.WebSocket && window.crypto && crypto.subtle && window.TextEncoder);
 
