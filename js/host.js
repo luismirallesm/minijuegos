@@ -1,13 +1,13 @@
 // Pantalla común (tele / portátil). Es el "cerebro" de la partida:
 // guarda jugadores y puntos, decide qué ve cada móvil y ejecuta los minijuegos.
 
-import { crearAnfitrion, modoLocal } from './net.js?v=20261225zc';
-import { hayRespaldo, claveValida, nuevaClave } from './respaldo.js?v=20261225zc';
-import { avatarSVG, avatarLibre } from './avatares.js?v=20261225zc';
-import { activar as activarAudio, sonido } from './sonido.js?v=20261225zc';
-import { JUEGOS } from './juegos/index.js?v=20261225zc';
-import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20261225zc';
-import { girarRuleta } from './ruleta.js?v=20261225zc';
+import { crearAnfitrion, modoLocal } from './net.js?v=20261225zd';
+import { hayRespaldo, claveValida, nuevaClave } from './respaldo.js?v=20261225zd';
+import { avatarSVG, avatarLibre, avatarValido } from './avatares.js?v=20261225zd';
+import { activar as activarAudio, sonido } from './sonido.js?v=20261225zd';
+import { JUEGOS } from './juegos/index.js?v=20261225zd';
+import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20261225zd';
+import { girarRuleta } from './ruleta.js?v=20261225zd';
 
 const MAX_JUGADORES = 20;
 const MIN_JUGADORES = 2;
@@ -51,9 +51,20 @@ const seOfrece = () => !lider() && (estado.fase === 'sala'
 
 function enviar(j, msg) { if (j && j.conn) j.conn.enviar(msg); }
 
+/** El avatar se cambia mientras se espera: en la sala, entre juegos y al leer las instrucciones. */
+const puedeCambiarAvatar = () => estado.fase !== 'ruleta' && !estado.juego;
+
+function cambiarAvatar(j, avatar) {
+  const nuevo = avatarValido(avatar);
+  if (!nuevo) return;
+  j.avatar = nuevo;
+  // Solo cambiamos su dibujo, sin repintar la pantalla: pueden estar tocando todos a la vez.
+  app.querySelectorAll(`[data-avatar="${j.id}"] .avatar-svg`).forEach((e) => { e.outerHTML = avatarSVG(nuevo); });
+}
+
 function enviarVista(j) {
   const esLider = lider() === j;
-  enviar(j, { t: 'vista', vista: j.vista, lider: esLider, controles: esLider ? estado.controles.lista : seOfrece() ? OFRECER : [] });
+  enviar(j, { t: 'vista', vista: j.vista, lider: esLider, avatar: puedeCambiarAvatar(), controles: esLider ? estado.controles.lista : seOfrece() ? OFRECER : [] });
 }
 
 function vista(id, v) {
@@ -138,6 +149,8 @@ function alDatos(conn, msg) {
     if (j.rtts.length > 7) j.rtts.shift();
   } else if (msg.t === 'accion') {
     if (estado.juego && estado.juego.alAccion) estado.juego.alAccion(j.id, msg.accion, msg.datos, ahora);
+  } else if (msg.t === 'avatar') {
+    cambiarAvatar(j, msg.avatar);
   } else if (msg.t === 'control' && msg.id === 'soy-lider') {
     if (seOfrece()) nombrarLider(j.id);
   } else if (msg.t === 'control') {
@@ -163,7 +176,7 @@ function unirse(conn, msg) {
     }
     j = {
       id, nombre, puntos: 0, rtts: [], conn: null,
-      avatar: avatarLibre(estado.jugadores.map((x) => x.avatar)),
+      avatar: avatarValido(msg.avatar) || avatarLibre(estado.jugadores.map((x) => x.avatar)),
       vista: { tipo: 'mensaje', titulo: '¡Dentro!', texto: 'Mira la tele.' },
     };
     estado.jugadores.push(j);
@@ -171,6 +184,7 @@ function unirse(conn, msg) {
   } else {
     if (j.conn && j.conn !== conn) estado.porConexion.delete(j.conn.id);
     if (estado.fase === 'sala') j.nombre = nombre;
+    cambiarAvatar(j, msg.avatar); // por si lo cambió durante un corte
   }
   j.conn = conn;
   estado.porConexion.set(conn.id, j);
@@ -233,7 +247,7 @@ let repintar = () => {
 function fichaJugador(j, extra = '') {
   const esL = lider() === j;
   return `<div class="ficha ${j.conn ? '' : 'desconectado'}">
-    <div class="ficha-avatar">${avatarSVG(j.avatar)}${esL ? '<span class="corona-lider" title="Líder">★</span>' : ''}</div>
+    <div class="ficha-avatar" data-avatar="${j.id}">${avatarSVG(j.avatar)}${esL ? '<span class="corona-lider" title="Líder">★</span>' : ''}</div>
     <div class="ficha-nombre">${esc(j.nombre)}</div>${extra}
   </div>`;
 }
@@ -334,7 +348,7 @@ function marcadorHTML(destacarSuma = {}) {
     const suma = destacarSuma[j.id];
     return `<li class="fila ${j.conn ? '' : 'desconectado'}">
       <span class="puesto">${ordinal(r.puesto)}</span>
-      <span class="mini-avatar">${avatarSVG(j.avatar)}</span>
+      <span class="mini-avatar" data-avatar="${j.id}">${avatarSVG(j.avatar)}</span>
       <span class="nombre">${esc(j.nombre)}${lider() === j ? ' <span class="estrella">★</span>' : ''}</span>
       ${suma != null ? `<span class="suma">+${suma}</span>` : ''}
       <span class="total">${j.puntos}</span>
@@ -490,6 +504,7 @@ async function jugarMinijuego(def, rondas) {
   };
   repintarPantalla = () => {}; // el minijuego pinta su propia pantalla
   estado.juego = ctx;
+  enviarATodos(); // cierra el editor de avatar de quien lo tenga abierto
   let puntosJuego;
   try {
     puntosJuego = await def.jugar(ctx);
@@ -525,7 +540,7 @@ function irAMarcador(def, res, sumas) {
             <h2>En este minijuego</h2>
             <ol class="marcador">${res.map((r) => {
               const j = jugador(r.id);
-              return j ? `<li class="fila"><span class="puesto">${ordinal(r.puesto)}</span><span class="mini-avatar">${avatarSVG(j.avatar)}</span><span class="nombre">${esc(j.nombre)}</span><span class="total pequeno">${r.valor} pts</span></li>` : '';
+              return j ? `<li class="fila"><span class="puesto">${ordinal(r.puesto)}</span><span class="mini-avatar" data-avatar="${j.id}">${avatarSVG(j.avatar)}</span><span class="nombre">${esc(j.nombre)}</span><span class="total pequeno">${r.valor} pts</span></li>` : '';
             }).join('')}</ol>
           </div>
           <div class="tarjeta"><h2>Marcador general</h2>${marcadorHTML(sumas)}</div>

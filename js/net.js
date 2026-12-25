@@ -5,7 +5,7 @@
 // Con ?local=1 en la URL usa BroadcastChannel, que solo funciona entre pestañas
 // del mismo navegador: sirve para probar en el ordenador sin móviles.
 
-import { anfitrionRespaldo, clienteRespaldo, hayRespaldo, claveValida } from './respaldo.js?v=20261225zc';
+import { anfitrionRespaldo, clienteRespaldo, hayRespaldo, claveValida } from './respaldo.js?v=20261225zd';
 
 const PREFIJO = 'mjfiesta-v1-';
 

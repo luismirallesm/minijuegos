@@ -7,7 +7,7 @@ Todo es una web estática (GitHub Pages, gratis) y los móviles se conectan dire
 ## Cómo se juega
 
 1. En la tele (navegador de la Smart TV) o en un portátil conectado por HDMI, abre la web y pulsa **Crear sala**.
-2. Cada jugador escanea el **QR** con el móvil, escribe su nombre y entra. Se le asigna un avatar al azar.
+2. Cada jugador escanea el **QR** con el móvil, escribe su nombre y entra. Le toca un avatar al azar y puede cambiarle color, cara y accesorio con «Cambiar avatar» (en la sala y entre juegos); el móvil lo recuerda para la próxima vez.
 3. El **líder** (★) es quien pulse «Yo soy el líder» en su móvil, y luego puede pasárselo a otro. Es un jugador más, pero en su móvil le salen los botones para
    empezar la partida, elegir minijuego y pasar de ronda.
    También elige cuántos vais a jugar (de 2 a 20).
@@ -35,7 +35,7 @@ Las rondas de la tabla son las que salen marcadas: al elegir minijuego, el líde
 (de 1 a 10; en Subasta, de 3 a 10 lotes). Dibuja y adivina no pregunta: siempre es un dibujo por jugador.
 
 Con más de 8 y con más de 16 jugadores la tele usa diseños más compactos (`.mas-de-8` y `.mas-de-16` en `css/tele.css`).
-El máximo es `MAX_JUGADORES` en `js/host.js`; tiene que haber al menos tantos avatares en `js/avatares.js`.
+El máximo es `MAX_JUGADORES` en `js/host.js`; tiene que haber al menos tantos colores en `js/avatares.js`.
 
 Los ajustes de cada minijuego (rondas, tiempos…) están arriba del todo de su archivo, p. ej. `js/juegos/reloj.js`.
 

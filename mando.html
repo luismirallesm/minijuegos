@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#2a1a6e">
   <title>Mando · Fiesta de Minijuegos</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
-  <link rel="stylesheet" href="css/comun.css?v=20261225zc">
-  <link rel="stylesheet" href="css/mando.css?v=20261225zc">
-  <script src="js/compat.js?v=20261225zc"></script>
-  <script src="vendor/peerjs.min.js?v=20261225zc"></script>
-  <script type="module" src="js/mando.js?v=20261225zc"></script>
+  <link rel="stylesheet" href="css/comun.css?v=20261225zd">
+  <link rel="stylesheet" href="css/mando.css?v=20261225zd">
+  <script src="js/compat.js?v=20261225zd"></script>
+  <script src="vendor/peerjs.min.js?v=20261225zd"></script>
+  <script type="module" src="js/mando.js?v=20261225zd"></script>
 </head>
 <body class="movil">
   <section id="entrar" class="capa">
@@ -40,7 +40,21 @@
       <span id="yo-lider" class="yo-lider" hidden>★ Líder</span>
     </header>
     <div id="vista" class="vista"></div>
+    <button id="cambiar-avatar" class="cambiar-avatar" type="button" hidden>🎨 Cambiar avatar</button>
     <div id="controles" class="controles" hidden></div>
+    <div id="editor" class="editor" hidden>
+      <div id="ed-muestra" class="ed-muestra"></div>
+      <div class="ed-pestanas">
+        <button type="button" data-parte="color">Color</button>
+        <button type="button" data-parte="cara">Cara</button>
+        <button type="button" data-parte="extra">Accesorio</button>
+      </div>
+      <div id="ed-opciones" class="ed-opciones"></div>
+      <div class="ed-pie">
+        <button id="ed-azar" class="control secundario" type="button">🎲 Al azar</button>
+        <button id="ed-listo" class="control principal" type="button">Listo</button>
+      </div>
+    </div>
     <div class="aviso-reconectando">Reconectando…</div>
   </section>
 </body>
