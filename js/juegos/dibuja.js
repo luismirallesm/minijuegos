@@ -3,8 +3,8 @@
 // aparece en directo en la tele y los demás escriben en el móvil qué creen que es.
 // Cuanto antes aciertes, más puntos. Quien dibuja gana puntos por cada acierto.
 
-import { esc } from '../util.js?v=20261225y';
-import { barraTele, barajar, normalizar, distancia } from './comun.js?v=20261225y';
+import { esc } from '../util.js?v=20261225z';
+import { barraTele, barajar, normalizar, distancia } from './comun.js?v=20261225z';
 
 const AJUSTES = {
   dibujarSegundos: 80,
@@ -251,11 +251,11 @@ async function jugarTurno(ctx, turno, nTurnos, dibujante, totales) {
         fila(dibujante.id).querySelector('[data-pts]').textContent = `+${puntos[dibujante.id]}`;
         apuntar(`<b>${nombre(id)}</b> ¡lo ha adivinado! ✓`, 'bien');
         ctx.sonido.fanfarria();
-        ctx.vista(id, { tipo: 'resultado', titulo: '¡Acertaste!', grande: `+${gana}`, texto: `Era «${palabra}». Espera a los demás…` });
+        ctx.vista(id, { tipo: 'resultado', titulo: '¡Acertaste!', grande: `+${gana}`, texto: 'Espera a los demás…' });
         comprobar();
       } else {
         limpiar[id] = (limpiar[id] || 0) + 1;
-        avisos[id] = r === 'casi' ? `«${texto}»: ¡casi! 🔥` : `No es «${texto}»`;
+        avisos[id] = r === 'casi' ? '¡Casi! 🔥' : 'No es eso. ¡Prueba otra vez!';
         if (r !== 'casi') apuntar(`<b>${nombre(id)}:</b> ${esc(texto)}`);
         else apuntar(`<b>${nombre(id)}</b> está muy cerca… 🔥`, 'cerca');
         ctx.sonido.pulsa();

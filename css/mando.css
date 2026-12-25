@@ -74,7 +74,6 @@ body.reconectando .aviso-reconectando { display: block; }
 .opciones { display: flex; flex-direction: column; gap: .55rem; }
 .opcion { font: inherit; font-size: 1.25rem; font-weight: 800; text-align: left; padding: .8rem 1rem; border: 0; border-radius: .9rem; color: #fff; box-shadow: 0 .3rem 0 rgba(0,0,0,.3); touch-action: manipulation; }
 .opcion:disabled { opacity: .45; }
-.opcion.elegida { opacity: 1; outline: .25rem solid #fff; transform: scale(1.02); }
 .c0 { background: #e8233f; } .c1 { background: #1f6fe0; } .c2 { background: #1c9e4a; } .c3 { background: #d98a00; }
 .c4 { background: #8e44d6; } .c5 { background: #0f9a96; } .c6 { background: #d6408f; } .c7 { background: #6b5a3a; } .c8 { background: #3a4a6b; }
 

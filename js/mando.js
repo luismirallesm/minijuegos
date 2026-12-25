@@ -1,8 +1,8 @@
 // Móvil = mando. Solo muestra lo que le manda la tele y le envía las pulsaciones.
 
-import { conectar, modoLocal } from './net.js?v=20261225y';
-import { avatarSVG } from './avatares.js?v=20261225y';
-import { esc } from './util.js?v=20261225y';
+import { conectar, modoLocal } from './net.js?v=20261225z';
+import { avatarSVG } from './avatares.js?v=20261225z';
+import { esc } from './util.js?v=20261225z';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -306,6 +306,7 @@ function pintarNumero(zona, v) {
     else if (n === 'ok') {
       if (!valor) return;
       pulsado = true;
+      num.textContent = '✅'; // que nadie vea el número mientras contesta la tele
       enviarAccion(v.accion, { n: Number(valor) });
       zona.querySelectorAll('.teclado button').forEach((x) => { x.disabled = true; });
       if (navigator.vibrate) navigator.vibrate(60);
@@ -349,7 +350,6 @@ function pintarOpciones(zona, v) {
     pulsado = true;
     enviarAccion(v.accion, { id: b.dataset.id });
     zona.querySelectorAll('.opcion').forEach((x) => { x.disabled = true; });
-    b.classList.add('elegida');
     if (navigator.vibrate) navigator.vibrate(40);
   }));
 }

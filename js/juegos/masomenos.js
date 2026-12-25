@@ -2,9 +2,9 @@
 // Sale una pregunta con respuesta numérica (la altura del Everest, el año en que
 // cayó el Muro…). Cada uno escribe su número en el móvil y gana quien más se acerque.
 
-import { esc, puntosPorPosicion, ordinal, ritmo } from '../util.js?v=20261225y';
-import { atrilesHTML, atril, barraTele, recoger } from './comun.js?v=20261225y';
-import { DATOS } from './masomenos-datos.js?v=20261225y';
+import { esc, puntosPorPosicion, ordinal, ritmo } from '../util.js?v=20261225z';
+import { atrilesHTML, atril, barraTele, recoger } from './comun.js?v=20261225z';
+import { DATOS } from './masomenos-datos.js?v=20261225z';
 
 const AJUSTES = {
   rondas: 3,
@@ -95,7 +95,7 @@ async function jugarRonda(ctx, ronda, dato, totales) {
       const a = atril(ctx, id);
       a.classList.add('pulsado');
       a.querySelector('[data-t]').textContent = '¡LISTO!';
-      ctx.vista(id, { tipo: 'mensaje', titulo: `Has dicho ${fmtDe(dato, v)}`, texto: 'Espera a los demás…' });
+      ctx.vista(id, { tipo: 'mensaje', titulo: 'Respuesta enviada', grande: '✅', texto: 'Espera a los demás…' });
       return true;
     },
   });
