@@ -1,12 +1,12 @@
 // Pantalla común (tele / portátil). Es el "cerebro" de la partida:
 // guarda jugadores y puntos, decide qué ve cada móvil y ejecuta los minijuegos.
 
-import { crearAnfitrion, modoLocal } from './net.js?v=20261225r';
-import { avatarSVG, avatarLibre } from './avatares.js?v=20261225r';
-import { activar as activarAudio, sonido } from './sonido.js?v=20261225r';
-import { JUEGOS } from './juegos/index.js?v=20261225r';
-import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20261225r';
-import { girarRuleta } from './ruleta.js?v=20261225r';
+import { crearAnfitrion, modoLocal } from './net.js?v=20261225s';
+import { avatarSVG, avatarLibre } from './avatares.js?v=20261225s';
+import { activar as activarAudio, sonido } from './sonido.js?v=20261225s';
+import { JUEGOS } from './juegos/index.js?v=20261225s';
+import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20261225s';
+import { girarRuleta } from './ruleta.js?v=20261225s';
 
 const MAX_JUGADORES = 16;
 const MIN_JUGADORES = 2;
@@ -198,6 +198,39 @@ function qrSVG(texto) {
   return qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
 }
 
+// Con un portátil de anfitrión, el navegador esconde su IP local tras un nombre «.local», y en
+// algunas redes los móviles no pueden resolverlo. Chrome y Edge dejan de esconderla si la página
+// tiene permiso de micrófono: lo pedimos solo si alguien pulsa el botón, y lo soltamos al momento.
+// Las teles antiguas no esconden la IP, así que ahí no hace falta.
+const puedeAyudarRed = !modoLocal && /Chrome\//.test(navigator.userAgent)
+  && !/Tizen|Web0S|SMART-TV|SmartTV|Android/i.test(navigator.userAgent)
+  && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+let ayudaRed = ''; // '' | 'pidiendo' | 'lista' | 'no'
+
+function ayudaRedHTML() {
+  if (!puedeAyudarRed) return '';
+  if (ayudaRed === 'lista') return '<p class="ayuda-red">Listo: pulsad otra vez ¡Unirme! en el móvil.</p>';
+  if (ayudaRed === 'pidiendo') return '<p class="ayuda-red">Pulsa «Permitir» en el aviso del navegador. No se graba nada.</p>';
+  return `${ayudaRed === 'no' ? '<p class="ayuda-red">Sin ese permiso (o sin micrófono) no puedo ayudar a los móviles a conectar.</p>' : ''}
+    <button id="ayuda-red" class="boton-ayuda" type="button">¿Un móvil no conecta?</button>`;
+}
+
+async function ayudarRed() {
+  ayudaRed = 'pidiendo';
+  repintar();
+  try {
+    const flujo = await navigator.mediaDevices.getUserMedia({ audio: true });
+    flujo.getTracks().forEach((t) => t.stop());
+    ayudaRed = 'lista';
+  } catch (e) {
+    // Lo que cuenta es el permiso, aunque luego no haya podido abrir el micrófono.
+    const p = await navigator.permissions.query({ name: 'microphone' }).catch(() => null);
+    ayudaRed = p && p.state === 'granted' ? 'lista' : 'no';
+  }
+  if (estado.fase === 'sala') repintar();
+}
+app.addEventListener('click', (e) => { if (e.target.id === 'ayuda-red') ayudarRed(); });
+
 function pintarSala() {
   const n = estado.jugadores.length;
   const total = estado.objetivo ? Math.max(estado.objetivo, n) : Math.max(n, 4);
@@ -219,6 +252,7 @@ function pintarSala() {
           <p class="qr-texto">Escanea con el móvil para unirte</p>
           <p class="codigo">Código: <b>${estado.codigo}</b></p>
           <p class="url-pequena">${esc(urlMando().replace(/^https?:\/\//, ''))}</p>
+          ${ayudaRedHTML()}
         </div>
         <div class="tarjeta sala-jugadores">
           <h2>Jugadores <small>${n}${estado.objetivo ? '/' + estado.objetivo : ''}</small></h2>

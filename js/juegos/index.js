@@ -1,13 +1,13 @@
 // Lista de minijuegos disponibles. Para añadir uno nuevo:
 //   1. Crea js/juegos/mi-juego.js copiando la estructura de reloj.js
 //   2. Impórtalo aquí y añádelo a la lista.
-import reloj from './reloj.js?v=20261225r';
-import cuantos from './cuantos.js?v=20261225r';
-import mentiroso from './mentiroso.js?v=20261225r';
-import dibuja from './dibuja.js?v=20261225r';
-import masomenos from './masomenos.js?v=20261225r';
-import colmena from './colmena.js?v=20261225r';
-import subasta from './subasta.js?v=20261225r';
-import laberinto from './laberinto.js?v=20261225r';
+import reloj from './reloj.js?v=20261225s';
+import cuantos from './cuantos.js?v=20261225s';
+import mentiroso from './mentiroso.js?v=20261225s';
+import dibuja from './dibuja.js?v=20261225s';
+import masomenos from './masomenos.js?v=20261225s';
+import colmena from './colmena.js?v=20261225s';
+import subasta from './subasta.js?v=20261225s';
+import laberinto from './laberinto.js?v=20261225s';
 
 export const JUEGOS = [reloj, cuantos, mentiroso, dibuja, masomenos, colmena, subasta, laberinto];
