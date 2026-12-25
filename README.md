@@ -8,7 +8,7 @@ Todo es una web estática (GitHub Pages, gratis) y los móviles se conectan dire
 
 1. En la tele (navegador de la Smart TV) o en un portátil conectado por HDMI, abre la web y pulsa **Crear sala**.
 2. Cada jugador escanea el **QR** con el móvil, escribe su nombre y entra. Se le asigna un avatar al azar.
-3. El **primero en entrar es el líder** (★). Es un jugador más, pero en su móvil le salen los botones para
+3. El **líder** (★) es quien pulse «Yo soy el líder» en su móvil, y luego puede pasárselo a otro. Es un jugador más, pero en su móvil le salen los botones para
    empezar la partida, elegir minijuego y pasar de ronda.
    También elige cuántos vais a jugar (de 2 a 20).
 4. Al acabar cada minijuego se reparten puntos al **marcador general** según la posición.

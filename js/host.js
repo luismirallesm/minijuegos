@@ -1,13 +1,13 @@
 // Pantalla común (tele / portátil). Es el "cerebro" de la partida:
 // guarda jugadores y puntos, decide qué ve cada móvil y ejecuta los minijuegos.
 
-import { crearAnfitrion, modoLocal } from './net.js?v=20261225z';
-import { hayRespaldo, claveValida, nuevaClave } from './respaldo.js?v=20261225z';
-import { avatarSVG, avatarLibre } from './avatares.js?v=20261225z';
-import { activar as activarAudio, sonido } from './sonido.js?v=20261225z';
-import { JUEGOS } from './juegos/index.js?v=20261225z';
-import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20261225z';
-import { girarRuleta } from './ruleta.js?v=20261225z';
+import { crearAnfitrion, modoLocal } from './net.js?v=20261225za';
+import { hayRespaldo, claveValida, nuevaClave } from './respaldo.js?v=20261225za';
+import { avatarSVG, avatarLibre } from './avatares.js?v=20261225za';
+import { activar as activarAudio, sonido } from './sonido.js?v=20261225za';
+import { JUEGOS } from './juegos/index.js?v=20261225za';
+import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20261225za';
+import { girarRuleta } from './ruleta.js?v=20261225za';
 
 const MAX_JUGADORES = 20;
 const MIN_JUGADORES = 2;
@@ -22,6 +22,9 @@ const estado = {
   jugadores: [], // { id, nombre, avatar, conn, puntos, rtts, vista }
   porConexion: new Map(),
   controles: { lista: [], fn: null },
+  lider: null, // id de quien pulsó «Yo soy el líder» (o a quien se lo pasaron)
+  sinLider: 0, // instante en que se desconectó el líder
+  pasando: false, // el líder está eligiendo a quién pasárselo
   juego: null, // instancia del minijuego en marcha
   jugados: 0,
   objetivo: null, // nº de jugadores que eligió el líder (null = aún no)
@@ -34,14 +37,22 @@ const plazas = () => estado.objetivo || MAX_JUGADORES;
 // ---------------------------------------------------------------------------
 
 const conectados = () => estado.jugadores.filter((j) => j.conn);
-const lider = () => conectados()[0] || null;
 const jugador = (id) => estado.jugadores.find((j) => j.id === id);
+/** El líder, si hay y está conectado. Si se va y nadie le releva, lo recupera al volver. */
+const lider = () => { const j = jugador(estado.lider); return j && j.conn ? j : null; };
+
+// Sin líder, el puesto se ofrece a todos: siempre en la sala y, con la partida en marcha, solo
+// cuando el juego lo necesita para seguir y ha tenido un rato para volver.
+const ESPERA_LIDER = 10000;
+const OFRECER = [{ id: 'soy-lider', texto: '★ Yo soy el líder', principal: true }];
+const seOfrece = () => !lider() && (estado.fase === 'sala'
+  || (estado.controles.lista.length > 0 && performance.now() - estado.sinLider >= ESPERA_LIDER));
 
 function enviar(j, msg) { if (j && j.conn) j.conn.enviar(msg); }
 
 function enviarVista(j) {
   const esLider = lider() === j;
-  enviar(j, { t: 'vista', vista: j.vista, lider: esLider, controles: esLider ? estado.controles.lista : [] });
+  enviar(j, { t: 'vista', vista: j.vista, lider: esLider, controles: esLider ? estado.controles.lista : seOfrece() ? OFRECER : [] });
 }
 
 function vista(id, v) {
@@ -60,6 +71,36 @@ function ponerControles(lista, fn) {
   estado.controles = { lista, fn };
   const l = lider();
   if (l) enviarVista(l);
+  else enviarATodos();
+}
+
+const enviarATodos = () => { conectados().forEach(enviarVista); pintarEsquina(); };
+
+function nombrarLider(id) {
+  estado.lider = id;
+  estado.pasando = false;
+  sonido.entra();
+  if (estado.fase === 'sala') prepararSala();
+  else if (estado.fase === 'elegir') irAElegir();
+  revisarLider();
+  repintar();
+}
+
+const PASAR = { id: 'pasar', texto: '★ Pasar el líder a otro', secundario: true };
+
+/** El líder elige a quién pasarle el puesto. volver() repone los controles que había. */
+function pasarLider(volver) {
+  const yo = lider();
+  estado.pasando = true;
+  ponerControles([
+    ...conectados().filter((j) => j !== yo).map((j) => ({ id: 'a-' + j.id, texto: `★ ${j.nombre}` })),
+    { id: 'volver', texto: 'Volver', secundario: true },
+  ], (id) => {
+    estado.pasando = false;
+    const j = id === 'volver' ? null : jugador(id.slice(2));
+    if (j && j.conn) nombrarLider(j.id);
+    volver();
+  });
 }
 
 function esperarLider(texto) {
@@ -70,9 +111,8 @@ let liderAnterior = null;
 function revisarLider() {
   const l = lider();
   if (l !== liderAnterior) {
-    if (liderAnterior) enviarVista(liderAnterior);
-    if (l) enviarVista(l);
     liderAnterior = l;
+    enviarATodos();
   }
 }
 
@@ -97,6 +137,8 @@ function alDatos(conn, msg) {
     if (j.rtts.length > 7) j.rtts.shift();
   } else if (msg.t === 'accion') {
     if (estado.juego && estado.juego.alAccion) estado.juego.alAccion(j.id, msg.accion, msg.datos, ahora);
+  } else if (msg.t === 'control' && msg.id === 'soy-lider') {
+    if (seOfrece()) nombrarLider(j.id);
   } else if (msg.t === 'control') {
     if (lider() === j && estado.controles.fn && estado.controles.lista.some((c) => c.id === msg.id)) {
       sonido.pulsa();
@@ -143,6 +185,11 @@ function alCerrar(conn) {
   estado.porConexion.delete(conn.id);
   if (!j || j.conn !== conn) return;
   j.conn = null;
+  if (j.id === estado.lider) {
+    estado.pasando = false;
+    estado.sinLider = performance.now();
+    setTimeout(() => { if (!lider()) { enviarATodos(); repintar(); } }, ESPERA_LIDER + 100);
+  }
   if (estado.fase === 'sala') {
     // En la sala, quien se va desaparece (libera hueco y avatar).
     estado.jugadores = estado.jugadores.filter((x) => x !== j);
@@ -168,6 +215,11 @@ function latencia(id) {
 // ---------------------------------------------------------------------------
 // Pantallas de la tele
 // ---------------------------------------------------------------------------
+
+function pintarEsquina() {
+  const falta = estado.fase !== 'sala' && seOfrece();
+  esquina.innerHTML = `Sala <b>${estado.codigo}</b>${falta ? ' · Falta el líder: pulsa «Yo soy el líder» en tu móvil' : ''}`;
+}
 
 let repintarPantalla = () => {};
 // Con más de 8 jugadores la tele usa diseños más compactos (ver .mas-de-8 y .mas-de-16 en tele.css).
@@ -248,8 +300,9 @@ function pintarSala() {
     const j = estado.jugadores[i];
     huecos.push(j ? fichaJugador(j) : `<div class="ficha vacia"><div class="ficha-avatar">?</div><div class="ficha-nombre">Libre</div></div>`);
   }
-  let pista = 'Esperando jugadores… El primero en entrar será el líder (★).';
-  if (n && !estado.objetivo) pista = `<b>${esc(lider() ? lider().nombre : '')}</b> es el líder (★): está eligiendo cuántos vais a jugar.`;
+  let pista = 'Esperando jugadores… El líder (★) será quien pulse «Yo soy el líder» en su móvil.';
+  if (n && !lider()) pista = 'Quien sepa jugar, que pulse <b>«Yo soy el líder»</b> (★) en su móvil.';
+  else if (n && !estado.objetivo) pista = `<b>${esc(lider() ? lider().nombre : '')}</b> es el líder (★): está eligiendo cuántos vais a jugar.`;
   else if (n && n < estado.objetivo) pista = `Faltan ${estado.objetivo - n}. <b>${esc(lider() ? lider().nombre : '')}</b> (★) empezará la partida desde su móvil.`;
   else if (n) pista = `¡Ya estáis todos! <b>${esc(lider() ? lider().nombre : '')}</b> (★) puede empezar la partida.`;
   app.innerHTML = `
@@ -297,7 +350,7 @@ function pintarElegir() {
         <div class="tarjeta lista-juegos">
           <h2>Minijuegos</h2>
           ${JUEGOS.map((g) => `<div class="juego-item"><span class="icono">${g.icono}</span><span>${esc(g.nombre)}</span></div>`).join('')}
-          <p class="pista">${esc(lider() ? lider().nombre : 'El líder')} elige el siguiente minijuego en su móvil.</p>
+          <p class="pista">${lider() ? `${esc(lider().nombre)} elige el siguiente minijuego en su móvil.` : 'Falta el líder: otro puede pulsar «Yo soy el líder» en su móvil.'}</p>
         </div>
       </div>
     </section>`;
@@ -309,12 +362,20 @@ function pintarElegir() {
 
 function prepararSala() {
   const n = conectados().length;
-  const nombreLider = lider() ? lider().nombre : 'el líder';
+  if (!lider()) {
+    ponerControles([], null);
+    vistaTodos({ tipo: 'mensaje', titulo: '¡Estás dentro!', texto: 'Si sabes cómo va el juego, pulsa «Yo soy el líder». El líder elige los minijuegos y hace avanzar la partida.' });
+    return;
+  }
+  if (estado.pasando) return pasarLider(prepararSala); // actualiza la lista si entra o sale alguien
+  const nombreLider = lider().nombre;
   if (!estado.objetivo) {
     // El líder elige cuántos vais a jugar (como mínimo los que ya están dentro).
     const lista = [];
     for (let i = Math.max(MIN_JUGADORES, n); i <= MAX_JUGADORES; i++) lista.push({ id: 'n' + i, texto: String(i), mini: true });
+    if (n > 1) lista.push(PASAR);
     ponerControles(lista, (id) => {
+      if (id === 'pasar') return pasarLider(prepararSala);
       estado.objetivo = Number(id.slice(1));
       prepararSala();
       repintar();
@@ -326,7 +387,9 @@ function prepararSala() {
   ponerControles([
     { id: 'empezar', texto: faltan > 0 ? `Empezar ya (${n} de ${estado.objetivo})` : `¡Empezar partida! (${n} jugadores)`, principal: faltan <= 0 },
     { id: 'cambiar', texto: 'Cambiar nº de jugadores', secundario: true },
+    ...(n > 1 ? [PASAR] : []),
   ], (id) => {
+    if (id === 'pasar') return pasarLider(prepararSala);
     if (id === 'cambiar') { estado.objetivo = null; prepararSala(); repintar(); return; }
     irAElegir();
   });
@@ -353,7 +416,9 @@ function irAElegir() {
   if (JUEGOS.length > 1) lista.push({ id: 'azar', texto: '🎲 Al azar' });
   if (estado.jugados) lista.push({ id: 'ruleta', texto: '🎡 Ruleta de premios' });
   if (estado.jugados) lista.push({ id: 'fin', texto: '🏁 Terminar partida', secundario: true });
+  if (conectados().length > 1) lista.push(PASAR);
   ponerControles(lista, (id) => {
+    if (id === 'pasar') return pasarLider(irAElegir);
     if (id === 'fin') return irAFinal();
     if (id === 'ruleta') return irARuleta();
     const g = id === 'azar' ? JUEGOS[Math.floor(Math.random() * JUEGOS.length)] : JUEGOS.find((x) => x.id === id);
@@ -443,10 +508,12 @@ function irAMarcador(def, res, sumas) {
     const r = res.find((x) => x.id === j.id);
     return { tipo: 'resultado', titulo: r && r.valor > 0 ? `${ordinal(r.puesto)} puesto` : 'Sin puntos', grande: `+${sumas[j.id] || 0}`, texto: `Total: ${j.puntos} puntos` };
   });
-  ponerControles([
+  const controles = () => ponerControles([
     { id: 'seguir', texto: 'Siguiente minijuego', principal: true },
     { id: 'fin', texto: '🏁 Terminar partida', secundario: true },
-  ], (id) => (id === 'fin' ? irAFinal() : irAElegir()));
+    ...(conectados().length > 1 ? [PASAR] : []),
+  ], (id) => (id === 'pasar' ? pasarLider(controles) : id === 'fin' ? irAFinal() : irAElegir()));
+  controles();
 }
 
 async function irARuleta() {
@@ -551,7 +618,7 @@ async function arrancar() {
   app.querySelector('.estado-inicio').textContent = 'Creando sala…';
   try {
     await abrirSala();
-    esquina.innerHTML = `Sala <b>${estado.codigo}</b>`;
+    pintarEsquina();
     esquina.hidden = false;
     irASala();
   } catch (err) {

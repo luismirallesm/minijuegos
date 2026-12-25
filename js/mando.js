@@ -1,8 +1,8 @@
 // Móvil = mando. Solo muestra lo que le manda la tele y le envía las pulsaciones.
 
-import { conectar, modoLocal } from './net.js?v=20261225z';
-import { avatarSVG } from './avatares.js?v=20261225z';
-import { esc } from './util.js?v=20261225z';
+import { conectar, modoLocal } from './net.js?v=20261225za';
+import { avatarSVG } from './avatares.js?v=20261225za';
+import { esc } from './util.js?v=20261225za';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -627,8 +627,9 @@ function pintarControles(esLider, lista) {
   $('#yo-lider').hidden = !esLider;
   const zona = $('#controles');
   zona.hidden = !lista.length;
-  zona.classList.toggle('numeros', lista.length > 0 && lista.every((c) => c.mini));
-  zona.innerHTML = lista.map((c) => `<button class="control ${c.principal ? 'principal' : ''} ${c.secundario ? 'secundario' : ''}" data-id="${esc(c.id)}">${esc(c.texto)}</button>`).join('');
+  zona.classList.toggle('numeros', lista.some((c) => c.mini));
+  zona.classList.toggle('oferta', !esLider);
+  zona.innerHTML = lista.map((c) => `<button class="control ${c.mini ? 'mini' : ''} ${c.principal ? 'principal' : ''} ${c.secundario ? 'secundario' : ''}" data-id="${esc(c.id)}">${esc(c.texto)}</button>`).join('');
   zona.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
     zona.querySelectorAll('button').forEach((x) => { x.disabled = true; });
     red.enviar({ t: 'control', id: b.dataset.id });
