@@ -28,6 +28,9 @@ h2 { margin: 0 0 .6rem; font-size: 1.6rem; }
 h2 small { opacity: .6; font-weight: 600; }
 
 .esquina { position: fixed; bottom: .6rem; right: 1rem; font-size: .9rem; background: rgba(0,0,0,.35); padding: .3rem .8rem; border-radius: 1rem; z-index: 5; }
+/* Solo en la sala: activar o probar el sonido */
+.boton-sonido { position: fixed; bottom: .6rem; left: 1rem; z-index: 5; font: inherit; font-size: .9rem; font-weight: 700; color: inherit; background: rgba(0,0,0,.35); border: .12rem solid transparent; padding: .3rem .8rem; border-radius: 1rem; cursor: pointer; }
+.boton-sonido:hover, .boton-sonido:focus { border-color: currentColor; outline: none; }
 
 /* Inicio */
 .inicio .logo { font-size: 4.5rem; }

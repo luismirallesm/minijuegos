@@ -1,13 +1,13 @@
 // Pantalla común (tele / portátil). Es el "cerebro" de la partida:
 // guarda jugadores y puntos, decide qué ve cada móvil y ejecuta los minijuegos.
 
-import { crearAnfitrion, modoLocal } from './net.js?v=20261225zd';
-import { hayRespaldo, claveValida, nuevaClave } from './respaldo.js?v=20261225zd';
-import { avatarSVG, avatarLibre, avatarValido } from './avatares.js?v=20261225zd';
-import { activar as activarAudio, sonido } from './sonido.js?v=20261225zd';
-import { JUEGOS } from './juegos/index.js?v=20261225zd';
-import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20261225zd';
-import { girarRuleta } from './ruleta.js?v=20261225zd';
+import { crearAnfitrion, modoLocal } from './net.js?v=20270101a';
+import { hayRespaldo, claveValida, nuevaClave } from './respaldo.js?v=20270101a';
+import { avatarSVG, avatarLibre, avatarValido } from './avatares.js?v=20270101a';
+import { activar as activarAudio, cambiarModo, estadoSonido, iniciarSonido, sonido } from './sonido.js?v=20270101a';
+import { JUEGOS } from './juegos/index.js?v=20270101a';
+import { esc, espera, puntosPorPosicion, ordinal } from './util.js?v=20270101a';
+import { girarRuleta } from './ruleta.js?v=20270101a';
 
 const MAX_JUGADORES = 20;
 const MIN_JUGADORES = 2;
@@ -236,11 +236,30 @@ function pintarEsquina() {
   esquina.innerHTML = `Sala <b>${estado.codigo}</b>${falta ? ' · Falta el líder: pulsa «Yo soy el líder» en tu móvil' : ''}`;
 }
 
+// Botón de la sala para activar o probar el sonido. La tele no puede saber si se oye de verdad,
+// así que si no suena, cada pulsación prueba la otra manera (ver sonido.js).
+const botonSonido = document.getElementById('boton-sonido');
+let activadoEn = -1e9; // cuándo se activó el sonido pulsando algo
+
+function pintarSonido() {
+  botonSonido.hidden = estado.fase !== 'sala';
+  const { modo, activo } = estadoSonido();
+  botonSonido.textContent = activo
+    ? `🔊 Sonido ${modo === 'web' ? 1 : 2} · ¿No se oye? Pulsa aquí`
+    : '🔇 Pulsa aquí para activar el sonido';
+}
+iniciarSonido(pintarSonido);
+botonSonido.addEventListener('click', () => {
+  // Si esta misma pulsación es la que lo ha activado, ya ha sonado: aún no hay que cambiar nada.
+  if (performance.now() - activadoEn > 1000) cambiarModo();
+});
+
 let repintarPantalla = () => {};
 // Con más de 8 jugadores la tele usa diseños más compactos (ver .mas-de-8 y .mas-de-16 en tele.css).
 let repintar = () => {
   document.body.classList.toggle('mas-de-8', estado.jugadores.length > 8);
   document.body.classList.toggle('mas-de-16', estado.jugadores.length > 16);
+  pintarSonido();
   repintarPantalla();
 };
 
@@ -643,10 +662,16 @@ async function abrirSala() {
 
 // El sonido y la pantalla completa solo se pueden activar tras pulsar algo
 // (OK en el mando de la tele, un clic o una tecla en el portátil).
+function alPulsar() {
+  if (estadoSonido().activo) return;
+  activadoEn = performance.now();
+  activarAudio();
+}
+['pointerdown', 'click', 'keydown'].forEach((t) => addEventListener(t, alPulsar, true));
+
 function primerToque() {
   removeEventListener('pointerdown', primerToque, true);
   removeEventListener('keydown', primerToque, true);
-  activarAudio();
   try {
     const pc = document.documentElement.requestFullscreen && !modoLocal ? document.documentElement.requestFullscreen() : null;
     if (pc && pc.catch) pc.catch(() => {});
