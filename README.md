@@ -17,6 +17,7 @@ Consejos:
 - Mejor que todos los móviles estén en **la misma wifi** que la tele/portátil.
 - Si un móvil se bloquea o recarga la página, vuelve a entrar solo y conserva sus puntos.
 - Si recargas la tele se pierde la partida (los jugadores vuelven a entrar a la misma sala).
+- Si no hay sonido, pulsa en la tele el botón de abajo a la izquierda de la sala. Cada pulsación prueba otra manera de sonar y la tele recuerda la última.
 - Para probar en el ordenador sin móviles: abre `index.html?local=1` y en otras pestañas el enlace del QR.
 
 ## Minijuegos
